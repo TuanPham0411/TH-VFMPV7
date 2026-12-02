@@ -8,11 +8,15 @@ const stopVideo = document.getElementById("stop-video");
 const playerStatus = document.getElementById("player-status");
 const youtubeLink = document.getElementById("youtube-link");
 const account = document.getElementById("account");
+const accountButton = document.getElementById("account-button");
+const loginStatus = document.getElementById("login-status");
+const retryLogin = document.getElementById("retry-login");
 const signout = document.getElementById("signout");
 const googleSignIn = document.getElementById("google-signin");
 let items = [];
 let activeItem;
 let clientId;
+let loginSetup;
 let accountRevision = 0;
 let youtubeSdk;
 let youtubePlayer;
@@ -176,6 +180,8 @@ async function showAccount(user) {
   account.hidden = signout.hidden = playlistForm.hidden = youtubeLink.hidden = !user;
   googleSignIn.hidden = Boolean(user);
   account.textContent = user?.name || "";
+  accountButton.textContent = user ? "Tài khoản" : "Đăng nhập Google";
+  loginStatus.hidden = Boolean(user);
   items = [];
   clearPlayer();
   renderPlaylist();
@@ -186,8 +192,7 @@ async function showAccount(user) {
     renderPlaylist();
     playlistStatus.textContent = "Danh sách phát được lưu trong tài khoản của bạn.";
   } else {
-    playlistStatus.textContent = clientId ? "Lần đầu đăng nhập Google sẽ tạo tài khoản và danh sách phát riêng." :
-      "Đăng nhập Google chưa được cấu hình.";
+    playlistStatus.textContent = "Đăng nhập để mở danh sách phát của bạn.";
   }
 }
 
@@ -229,33 +234,77 @@ signout.addEventListener("click", async () => {
     await post("/api/logout");
     window.google?.accounts.id.disableAutoSelect();
     await showAccount(null);
+    await initializeLogin();
   } catch (error) {
     playlistStatus.textContent = error.message;
   }
 });
 
-window.addEventListener("load", async () => {
-  try {
-    const session = await getJson("/api/session");
-    clientId = session.clientId;
-    await showAccount(session.user);
-    if (!clientId) return;
-    if (!window.google) {
-      if (!session.user) playlistStatus.textContent = "Không tải được nút đăng nhập Google.";
-      return;
+function loadGoogleIdentity() {
+  if (window.google?.accounts?.id) return Promise.resolve(window.google.accounts.id);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.setAttribute("data-cfasync", "false");
+    const timeout = setTimeout(() => fail(), 10000);
+
+    function fail() {
+      clearTimeout(timeout);
+      script.remove();
+      reject(new Error("Trình duyệt chưa tải được nút Google. Bạn có thể thử lại."));
     }
-    window.google.accounts.id.initialize({
-      client_id: clientId,
-      callback: async ({ credential }) => {
-        try {
-          await showAccount((await post("/api/login", { credential })).user);
-        } catch (error) {
-          playlistStatus.textContent = error.message;
-        }
+
+    script.onload = () => {
+      clearTimeout(timeout);
+      if (window.google?.accounts?.id) resolve(window.google.accounts.id);
+      else fail();
+    };
+    script.onerror = fail;
+    document.head.append(script);
+  });
+}
+
+function initializeLogin() {
+  if (loginSetup) return loginSetup;
+  retryLogin.hidden = true;
+  loginStatus.textContent = "Đang kiểm tra đăng nhập…";
+  loginSetup = (async () => {
+    try {
+      const session = await getJson("/api/session", { signal: AbortSignal.timeout(10000) });
+      clientId = session.clientId;
+      await showAccount(session.user);
+      if (session.user) return;
+      if (!clientId) {
+        loginStatus.textContent = "Đăng nhập Google chưa bật trên server. Quản trị viên cần cấu hình GOOGLE_CLIENT_ID.";
+        return;
       }
-    });
-    window.google.accounts.id.renderButton(googleSignIn, { theme: "outline", size: "large", locale: "vi" });
-  } catch (error) {
-    playlistStatus.textContent = error.message;
-  }
+      const provider = await loadGoogleIdentity();
+      provider.initialize({
+        client_id: clientId,
+        callback: async ({ credential }) => {
+          try {
+            await showAccount((await post("/api/login", { credential })).user);
+          } catch (error) {
+            loginStatus.textContent = error.message;
+          }
+        }
+      });
+      googleSignIn.replaceChildren();
+      provider.renderButton(googleSignIn, { theme: "outline", size: "large", locale: "vi" });
+      loginStatus.textContent = "Lần đầu đăng nhập Google sẽ tạo tài khoản và danh sách phát riêng.";
+    } catch (error) {
+      loginStatus.textContent = error.message || "Không kết nối được với dịch vụ đăng nhập.";
+      retryLogin.hidden = false;
+    }
+  })().finally(() => { loginSetup = undefined; });
+  return loginSetup;
+}
+
+accountButton.addEventListener("click", () => {
+  showDashboardTab(false);
+  if (!account.hidden || googleSignIn.childElementCount) return;
+  initializeLogin();
 });
+retryLogin.addEventListener("click", initializeLogin);
+initializeLogin();

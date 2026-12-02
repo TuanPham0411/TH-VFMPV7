@@ -31,6 +31,25 @@ jobs:
       - name: Build and update the web service
         run: docker compose --project-name th-vfmpv7 up -d --build --wait --wait-timeout 60
 
+      - name: Verify the updated page and login configuration
+        run: |
+          page=$(docker compose --project-name th-vfmpv7 exec -T web wget -Y off -qO- --header 'Host: mpv7.th.io.vn' http://127.0.0.1/)
+          grep -Fq 'id="account-button"' <<< "$page"
+          grep -Fq 'function showDashboardTab' <<< "$page"
+          session=$(docker compose --project-name th-vfmpv7 exec -T web wget -Y off -qO- --header 'Host: mpv7.th.io.vn' http://127.0.0.1/api/session)
+          if grep -Fq '"clientId":""' <<< "$session"; then
+            echo "::warning title=Google Sign-In::GOOGLE_CLIENT_ID is missing on the deployed server."
+          else
+            echo "::notice title=Google Sign-In::The deployed server has a Google Client ID."
+          fi
+          if public_page=$(curl -fsS --retry 2 --max-time 10 https://mpv7.th.io.vn/) &&
+             grep -Fq 'id="account-button"' <<< "$public_page" &&
+             grep -Fq 'function showDashboardTab' <<< "$public_page"; then
+            echo "::notice title=Public page::The updated page is served by mpv7.th.io.vn."
+          else
+            echo "::warning title=Public page::The updated page could not be verified through the public hostname."
+          fi
+
       - name: Show deployment status
         if: always()
         run: docker compose --project-name th-vfmpv7 ps

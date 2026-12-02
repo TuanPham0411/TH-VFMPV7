@@ -84,15 +84,12 @@
       dl { gap: .45rem; }
     }
   </style>
-  <script src="gps.js" defer></script>
-  <script src="dashboard.js" defer></script>
-  <script src="playlist.js" defer></script>
-  <script src="https://accounts.google.com/gsi/client" defer></script>
 </head>
 <body>
   <main>
     <header>
       <h1>GPS và tốc độ</h1>
+      <button type="button" id="account-button" class="secondary" aria-controls="media">Đăng nhập Google</button>
       <div class="modes" role="group" aria-label="Chế độ giao diện">
         <button type="button" id="phone-mode" aria-pressed="true">Điện thoại</button>
         <button type="button" id="car-mode" aria-pressed="false">Màn hình xe</button>
@@ -128,6 +125,8 @@
       <h2 id="media-title">YouTube và danh sách phát của tôi</h2>
       <p id="account" class="muted" hidden></p>
       <div id="google-signin"></div>
+      <p id="login-status" class="muted" role="status">Đang kiểm tra đăng nhập…</p>
+      <button id="retry-login" type="button" class="secondary" hidden>Thử lại đăng nhập</button>
       <button id="signout" class="secondary" type="button" hidden>Đăng xuất</button>
       <form id="playlist-form" hidden>
         <label>Liên kết YouTube<input id="video-url" type="url" placeholder="https://youtu.be/…" required></label>
@@ -142,5 +141,9 @@
     <button id="stop-video" class="secondary" type="button" hidden>Dừng video</button>
     <p id="player-status" class="muted" role="status" hidden></p>
   </main>
+  <noscript>Hãy bật JavaScript để dùng GPS, đổi tab và đăng nhập.</noscript>
+  <script data-cfasync="false" src="gps.js"></script>
+  <script data-cfasync="false" src="dashboard.js"></script>
+  <script data-cfasync="false" src="playlist.js"></script>
 </body>
 </html>
