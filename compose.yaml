@@ -3,12 +3,9 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - caddy_data:/data
-      - caddy_config:/config
-
-volumes:
-  caddy_data:
-  caddy_config:
+      - "${GPS_BIND_ADDRESS:-100.65.166.80}:8765:80"
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "--header", "Host: mpv7.th.io.vn", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
