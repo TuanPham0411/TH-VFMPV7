@@ -39,7 +39,7 @@ jobs:
           grep -Fq 'id="account-button"' <<< "$page"
           grep -Fq 'function showDashboardTab' <<< "$page"
           grep -Fq 'id="theme-toggle"' <<< "$page"
-          grep -Fq 'id="frame-preset"' <<< "$page"
+          grep -Fq 'id="swap-frame"' <<< "$page"
           grep -Fq 'id="road-limit"' <<< "$page"
           grep -Fq 'id="playlist-select"' <<< "$page"
           grep -Fq 'id="voice-chat-tab"' <<< "$page"
@@ -85,9 +85,11 @@ jobs:
           if public_page=$(curl -fsS --retry 2 --max-time 10 https://mpv7.th.io.vn/) &&
              grep -Fq 'id="account-button"' <<< "$public_page" &&
              grep -Fq 'id="road-limit"' <<< "$public_page" &&
-             grep -Fq 'id="voice-chat-tab"' <<< "$public_page" &&
-             curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/controls-3d.webp -o /dev/null &&
-             curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/road-3d.webp -o /dev/null &&
+             grep -Fq 'id="swap-frame"' <<< "$public_page" &&
+             curl -fsS --max-time 10 'https://mpv7.th.io.vn/assets/drive-day.webp?v=3' -o /dev/null &&
+             curl -fsS --max-time 10 'https://mpv7.th.io.vn/assets/drive-night.webp?v=3' -o /dev/null &&
+             curl -fsS --max-time 10 'https://mpv7.th.io.vn/assets/controls-3d.webp?v=4' -o /dev/null &&
+             curl -fsS --max-time 10 'https://mpv7.th.io.vn/assets/road-3d.webp?v=4' -o /dev/null &&
              curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/vinfast.png -o /dev/null; then
             echo "::notice title=Public page::The updated page is served by mpv7.th.io.vn."
           else

@@ -96,6 +96,7 @@ function renderRoad(fix) {
   const match = nearby ? findRoad(roadData.ways.filter((way) => way.tags.highway !== "construction"), fix) : null;
   const limit = match?.limit ?? null;
   roadLimit.textContent = limit ?? "—";
+  roadLimit.dataset.empty = String(limit === null);
   const over = limit !== null && Number.isFinite(fix.speed) && fix.speed * 3.6 > limit + 3;
   roadStatus.textContent = over ? "! Vượt mức OSM" : limit ? "Tối đa · km/h" : "Tối đa · chưa rõ";
   speedPanel.classList.toggle("over-limit", over);
@@ -277,6 +278,7 @@ function clearRoad() {
   roadRequest = undefined;
   latestRoadFix = undefined;
   roadLimit.textContent = "—";
+  roadLimit.dataset.empty = "true";
   roadStatus.textContent = "Tối đa · chưa rõ";
   roadSigns.replaceChildren();
   speedPanel.classList.remove("over-limit");

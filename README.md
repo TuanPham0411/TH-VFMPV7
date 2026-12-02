@@ -98,16 +98,15 @@ server. Playlist đã lưu ở bản cũ được chuyển sang **Yêu thích** 
 ## Khung hiển thị
 
 Nút mặt trời hoặc mặt trăng trên thanh trên cùng đổi nhanh Ngày/Đêm. Mục
-**Cài đặt → Khung hiển thị** lưu riêng chiều rộng, chiều cao và lề ngang/dọc
-cho Điện thoại và Xe. Chọn khung mẫu hoặc điền kích thước theo CSS px. Trang
-giới hạn khung theo cửa sổ thực tế và co đều các thành phần để vừa khung. Ảnh
-nền Ngày/Đêm cũng được giới hạn theo đúng khung đang dùng.
+**Cài đặt → Khung hiển thị** lưu riêng Width, Height và lề ngang/dọc
+cho Điện thoại và Xe. Width/Height là kích thước thiết kế theo CSS px.
+**Đổi dọc/ngang** hoán đổi hai số. Khi cửa sổ nhỏ hơn thiết kế, toàn bộ
+khung co đều theo cùng tỷ lệ. Ảnh nền Ngày/Đêm nằm trong khung đang dùng.
 
 Nguồn đường bộ công khai là dữ liệu [OpenStreetMap](https://www.openstreetmap.org/copyright),
 bao gồm mạng đường ở Việt Nam. Máy chủ tự nạp lại vùng quanh vị trí GPS khi
 bản lưu hết hạn. Trường thiếu dữ liệu hiện **Chưa rõ** hoặc **Chưa ghi nhận**.
 Camera là các điểm đã được gắn nhãn trên bản đồ, trong phạm vi 210 m quanh GPS.
-Ảnh camera lấy từ bộ [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji).
 
 Tab **Trạm sạc** lọc các trạm có tên, thương hiệu, đơn vị vận hành hoặc
 mạng VinFast / V-GREEN trên OpenStreetMap trong bán kính 15 km, rồi sắp xếp
@@ -118,7 +117,6 @@ nói** dùng giọng tiếng Việt nếu thiết bị hỗ trợ. Khi xe đi ch
 đủ chính xác, trang yêu cầu tính lại. Nút **Google Maps** mở chỉ đường tới tọa
 độ trạm khi cần dùng ứng dụng bản đồ ngoài. Địa chỉ, giờ mở cửa, số vị trí và thông số chỉ hiện theo
 thông tin đã được lập bản đồ. Dữ liệu không cung cấp trạng thái trụ trực tiếp.
-Ảnh tia sét và camera dùng theo giấy phép MIT của Microsoft Fluent Emoji.
 
 Tab **ChatGPT** hỗ trợ gõ câu hỏi hoặc nhấn **Bật mic** và nói “Hi GPT” rồi
 nói câu hỏi. Trình duyệt nhận giọng nói, web gửi phần chữ đến API và đọc câu

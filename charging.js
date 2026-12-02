@@ -271,7 +271,9 @@ function updateGuidance(fix) {
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(phrase);
   }
-  turnIcon.textContent = symbol;
+  turnIcon.className = "art-icon " + (symbol === "●" ? "art-map" : symbol === "⟳" ? "art-roundabout" : "art-direction");
+  const turnAngles = { "←": -135, "→": 45, "↖": -90, "↗": 0, "↶": 135 };
+  turnIcon.style.setProperty("--turn-rotation", (turnAngles[symbol] ?? -45) + "deg");
   chargingTurn.textContent = remaining < 25 ? "Đã đến gần trạm sạc" :
     metersLabel(distanceToStep) + " · " + instruction + (step.name ? " · " + step.name : "");
   chargingTrip.textContent = "Còn " + metersLabel(remaining) + " · khoảng " + Math.ceil(state.duration * (1 - fraction) / 60) + " phút";

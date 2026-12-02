@@ -21,6 +21,15 @@ function weatherText(code) {
   return "Dông";
 }
 
+function compactPlace(value) {
+  return value?.trim()
+    .replace(/^(?:(?:Thành phố|TP\.?)\s*)?Hồ Chí Minh(?: City)?$/iu, "TP.HCM")
+    .replace(/^Ho Chi Minh(?: City)?$/iu, "TP.HCM")
+    .replace(/^(?:Việt Nam|Vietnam)$/iu, "VN")
+    .replace(/^Thành phố\s+/iu, "TP. ")
+    .replace(/^Tỉnh\s+/iu, "") || "";
+}
+
 async function getJson(url, options) {
   const response = await fetch(url, options);
   const data = await response.json();
@@ -57,9 +66,10 @@ window.addEventListener("gpsfix", async ({ detail: coords }) => {
   weatherArt.hidden = !Number.isFinite(code);
   weatherArt.className = "art-icon art-" + (code === 0 ? "sun" : code <= 2 ? "partly" : code <= 48 ? "cloud" : code < 95 ? "rain" : "storm");
   area.textContent = location
-    ? [...new Set([location.locality || location.city, location.principalSubdivision, location.countryName].filter(Boolean))].join(", ") || "—"
+    ? [...new Set([location.locality || location.city, location.principalSubdivision, location.countryName].map(compactPlace).filter(Boolean))].join(", ") || "—"
     : "—";
-  roadArea.textContent = location?.locality || location?.city || location?.principalSubdivision || "Chưa rõ";
+  roadArea.textContent = compactPlace(location?.locality || location?.city || location?.principalSubdivision) || "Chưa rõ";
+  conditionsStatus.hidden = Boolean(current && location);
   conditionsStatus.textContent = current && location ? "Theo GPS" : "Chưa đủ dữ liệu khu vực.";
 });
 
@@ -69,6 +79,7 @@ window.addEventListener("gpsstop", () => {
   for (const field of [temperature, weather, area]) field.textContent = "—";
   weatherArt.hidden = true;
   roadArea.textContent = "Chưa rõ";
+  conditionsStatus.hidden = false;
   conditionsStatus.textContent = initialConditionsStatus;
 });
 
@@ -199,7 +210,7 @@ const framePresets = {
   auto: [0, 0], iphone: [430, 932], "car-compact": [1024, 600], "car-wide": [1280, 720]
 };
 const frameLimits = {
-  width: [280, 3840], height: [220, 2160], x: [0, 120], y: [0, 120]
+  width: [280, 3840], height: [220, 3840], x: [0, 120], y: [0, 120]
 };
 const blankFrame = { preset: "auto", width: 0, height: 0, x: 0, y: 0 };
 
@@ -235,9 +246,14 @@ function availableFrame(profile, mode) {
   const width = Math.min(window.innerWidth, window.visualViewport?.width || window.innerWidth);
   const x = Math.min(profile.x, Math.max(0, (width - 240) / 2));
   const y = Math.min(profile.y, Math.max(0, (height - 180) / 2));
+  const usableWidth = Math.max(1, width - x * 2);
+  const usableHeight = Math.max(1, height - y * 2);
+  const designWidth = profile.width || Math.min(mode === "car" ? 1248 : 1216, usableWidth);
+  const designHeight = profile.height || usableHeight;
+  const scale = Math.min(1, usableWidth / designWidth, usableHeight / designHeight);
   return {
-    width: Math.min(profile.width || (mode === "car" ? 1248 : 1216), width - x * 2),
-    height: Math.min(profile.height || height, height - y * 2),
+    width: designWidth, height: designHeight, scale,
+    displayWidth: designWidth * scale, displayHeight: designHeight * scale,
     viewportWidth: width, viewportHeight: height
   };
 }
@@ -246,30 +262,34 @@ function fitDashboard() {
   const mode = modeSwitch.getAttribute("aria-checked") === "true" ? "car" : "phone";
   const frame = availableFrame(safeFrames[mode], mode);
   Object.assign(themeBackdrop.style, {
-    width: frame.width + "px", height: frame.height + "px",
-    left: (frame.viewportWidth - frame.width) / 2 + "px",
-    top: (frame.viewportHeight - frame.height) / 2 + "px",
+    width: frame.displayWidth + "px", height: frame.displayHeight + "px",
+    left: (frame.viewportWidth - frame.displayWidth) / 2 + "px",
+    top: (frame.viewportHeight - frame.displayHeight) / 2 + "px",
     right: "auto", bottom: "auto"
   });
   viewportShell.style.width = frame.width + "px";
   viewportShell.dataset.frameLayout = frame.width < 688 ? "compact" : "wide";
   viewportShell.dataset.frameHeight = frame.height < 540 ? "short" : "normal";
-  const factor = Math.min(1, Math.max(1, frame.height - 1) / Math.max(1, viewportShell.offsetHeight));
+  const factor = frame.scale * Math.min(1, Math.max(1, frame.height - 1) / Math.max(1, viewportShell.offsetHeight));
   viewportShell.style.setProperty("--ui-fit", String(factor));
   viewportShell.style.left = (frame.viewportWidth - frame.width * factor) / 2 + "px";
-  viewportShell.style.top = (frame.viewportHeight - frame.height) / 2 + "px";
+  viewportShell.style.top = (frame.viewportHeight - frame.displayHeight) / 2 + "px";
   for (const dialog of document.querySelectorAll("dialog[open]")) {
-    dialog.style.setProperty("--dialog-width", Math.min(frame.width - 8, dialog === settings ? 512 : 416) + "px");
+    const dialogWidth = dialog === settings ? frame.viewportWidth - 16 : frame.displayWidth - 8;
+    const dialogHeight = dialog === settings ? frame.viewportHeight - 16 : frame.displayHeight - 8;
+    dialog.style.setProperty("--dialog-width", Math.max(1, Math.min(dialogWidth, dialog === settings ? 512 : 416)) + "px");
     dialog.style.left = frame.viewportWidth / 2 + "px";
     dialog.style.top = frame.viewportHeight / 2 + "px";
-    dialog.style.setProperty("--dialog-fit", String(Math.min(1, (frame.height - 8) / Math.max(1, dialog.offsetHeight))));
+    dialog.style.setProperty("--dialog-fit", String(Math.min(1, Math.max(1, dialogHeight) / Math.max(1, dialog.offsetHeight))));
   }
   if (settings.open) refreshFramePreview();
 }
 
 function refreshFramePreview() {
   const dimensions = availableFrame(safeFrames[frameMode.value], frameMode.value);
-  const label = Math.round(dimensions.width) + " × " + Math.round(dimensions.height) + " px";
+  const design = Math.round(dimensions.width) + " × " + Math.round(dimensions.height) + " px";
+  const shown = Math.round(dimensions.displayWidth) + " × " + Math.round(dimensions.displayHeight);
+  const label = dimensions.scale < .999 ? design + " · Trên màn hình " + shown : design;
   if (framePreview.textContent !== label) framePreview.textContent = label;
 }
 
@@ -297,6 +317,11 @@ framePreset.addEventListener("change", () => {
 for (const [key, field] of Object.entries(frameFields)) {
   field.addEventListener("change", () => saveFrame({ ...safeFrames[frameMode.value], preset: "custom", [key]: field.value }));
 }
+document.getElementById("swap-frame").addEventListener("click", () => {
+  const current = safeFrames[frameMode.value];
+  const frame = availableFrame(current, frameMode.value);
+  saveFrame({ ...current, preset: "custom", width: frame.height, height: frame.width });
+});
 document.getElementById("reset-frame").addEventListener("click", () => saveFrame(blankFrame));
 window.addEventListener("mpv7modechange", fitDashboard);
 if (window.ResizeObserver) new ResizeObserver(fitDashboard).observe(viewportShell);

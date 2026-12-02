@@ -44,14 +44,9 @@
       inset: 0;
       z-index: -1;
       background:
-        linear-gradient(180deg, #080f1b38 0%, #080f1ba0 60%, #080f1b 100%),
+        linear-gradient(180deg, #080f1b70, #080f1b42 48%, #080f1b20 78%, #080f1bb8),
         radial-gradient(ellipse at 14% 6%, #174d543f, transparent 55%),
-        url("/assets/drive-night.webp") center 58% / cover;
-    }
-    [data-theme="light"] .backdrop {
-      background:
-        linear-gradient(180deg, #eaf3f7a0, #eaf3f7 95%),
-        url("/assets/drive-night.webp") center 58% / cover;
+        url("/assets/drive-night.webp?v=3") center 60% / cover;
     }
     main {
       max-width: 71rem;
@@ -371,8 +366,8 @@
       transform-origin: top center;
     }
     [data-theme="light"] .backdrop {
-      background: linear-gradient(180deg, #eaf3f776, #eaf3f7e5 94%),
-        url("/assets/drive-day.webp") center 54% / cover;
+      background: linear-gradient(180deg, #eaf3f7aa, #eaf3f755 53%, #eaf3f730 79%, #eaf3f78c),
+        url("/assets/drive-day.webp?v=3") center 60% / cover;
     }
     .panel {
       background: var(--panel-fill);
@@ -608,7 +603,7 @@
     }
     #ui-settings[open], #editor[open] { max-width: var(--dialog-width, 32rem); max-height: none; }
     .art-icon {
-      --atlas: url("/assets/controls-3d.webp");
+      --atlas: url("/assets/controls-3d.webp?v=4");
       --tile-x: 0;
       --tile-y: 0;
       display: inline-block;
@@ -636,13 +631,13 @@
     #tracking::before {
       display: inline-block; width: 28px; height: 28px; content: "";
       margin-right: .25rem; vertical-align: middle;
-      background: url("/assets/controls-3d.webp") 0 0 / 400% 400% no-repeat;
+      background: url("/assets/controls-3d.webp?v=4") 0 0 / 400% 400% no-repeat;
     }
     .limit-sign { position: relative; isolation: isolate; border: 0; background: transparent; }
     .limit-sign::before {
       position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
       z-index: -1; width: 5.8rem; height: 5.8rem;
-      background: url("/assets/road-3d.webp") 100% 100% / 400% 400% no-repeat; content: "";
+      background: url("/assets/road-3d.webp?v=4") 100% 100% / 400% 400% no-repeat; content: "";
     }
     .backdrop { overflow: hidden; }
     .art-gps { --tile-x: 0; --tile-y: 0; }
@@ -661,23 +656,23 @@
     .art-rotate { --tile-x: 1; --tile-y: 3; }
     .art-close { --tile-x: 2; --tile-y: 3; }
     .art-search { --tile-x: 3; --tile-y: 3; }
-    .art-signal { --atlas: url("/assets/road-3d.webp"); --tile-x: 0; --tile-y: 0; }
-    .art-crosswalk { --atlas: url("/assets/road-3d.webp"); --tile-x: 1; --tile-y: 0; }
-    .art-stop { --atlas: url("/assets/road-3d.webp"); --tile-x: 2; --tile-y: 0; }
-    .art-yield { --atlas: url("/assets/road-3d.webp"); --tile-x: 3; --tile-y: 0; }
-    .art-hump { --atlas: url("/assets/road-3d.webp"); --tile-x: 0; --tile-y: 1; }
-    .art-works { --atlas: url("/assets/road-3d.webp"); --tile-x: 1; --tile-y: 1; }
-    .art-rail { --atlas: url("/assets/road-3d.webp"); --tile-x: 2; --tile-y: 1; }
-    .art-roundabout { --atlas: url("/assets/road-3d.webp"); --tile-x: 3; --tile-y: 1; }
-    .art-partly { --atlas: url("/assets/road-3d.webp"); --tile-x: 0; --tile-y: 2; }
-    .art-cloud { --atlas: url("/assets/road-3d.webp"); --tile-x: 1; --tile-y: 2; }
-    .art-rain { --atlas: url("/assets/road-3d.webp"); --tile-x: 2; --tile-y: 2; }
-    .art-storm { --atlas: url("/assets/road-3d.webp"); --tile-x: 3; --tile-y: 2; }
-    .art-plus { --atlas: url("/assets/road-3d.webp"); --tile-x: 0; --tile-y: 3; }
-    .art-edit { --atlas: url("/assets/road-3d.webp"); --tile-x: 1; --tile-y: 3; }
-    .art-trash { --atlas: url("/assets/road-3d.webp"); --tile-x: 2; --tile-y: 3; }
-    .art-limit { --atlas: url("/assets/road-3d.webp"); --tile-x: 3; --tile-y: 3; }
-    .art-camera { background: url("/assets/road-camera.png") center / 78% auto no-repeat; }
+    .art-signal { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 0; --tile-y: 0; }
+    .art-crosswalk { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 1; --tile-y: 0; }
+    .art-stop { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 2; --tile-y: 0; }
+    .art-yield { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 3; --tile-y: 0; }
+    .art-hump { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 0; --tile-y: 1; }
+    .art-works { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 1; --tile-y: 1; }
+    .art-rail { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 2; --tile-y: 1; }
+    .art-roundabout { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 3; --tile-y: 1; }
+    .art-partly { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 0; --tile-y: 2; }
+    .art-cloud { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 1; --tile-y: 2; }
+    .art-rain { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 2; --tile-y: 2; }
+    .art-storm { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 3; --tile-y: 2; }
+    .art-plus { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 0; --tile-y: 3; }
+    .art-edit { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 1; --tile-y: 3; }
+    .art-trash { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 2; --tile-y: 3; }
+    .art-limit { --atlas: url("/assets/road-3d.webp?v=4"); --tile-x: 3; --tile-y: 3; }
+    .art-camera { background: url("/assets/extra-chrome.webp") 0 0 / 200% 200% no-repeat; }
     .topbar, .toolbar, .library-toolbar, .player-tools, .queue-nav { align-items: center; }
     .tabs.segmented button { display: grid; place-items: center; }
     .mode-switch { display: grid; place-items: center; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: .25rem; gap: 0; }
@@ -697,7 +692,7 @@
     #road-info dd { font-size: .76rem; }
     main[data-frame-layout="compact"] #road-info { grid-template-columns: repeat(2,minmax(0,1fr)); }
     main[data-frame-layout="compact"] .library-toolbar { gap: .25rem; }
-    .art-charge { background: url("/assets/charge-3d.png") center / 78% auto no-repeat; }
+    .art-charge { background: url("/assets/extra-chrome.webp") 100% 0 / 200% 200% no-repeat; }
     .charge-panel, #charging-result { display: grid; gap: .65rem; min-width: 0; }
     .charge-panel h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
     .station-data { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .35rem; }
@@ -721,7 +716,7 @@
     #charging-turn { display: block; overflow-wrap: anywhere; }
     #charging-alert { color: var(--accent); }
     #start-guidance { margin-right: .25rem; }
-    .art-chat { background: url("/assets/chat-3d.png") center / 82% auto no-repeat; }
+    .art-chat { background: url("/assets/extra-chrome.webp") 0 100% / 200% 200% no-repeat; }
     .voice-tab .playback { display: none; }
     .car-mode.voice-tab.has-player:not(.media-tab) .content, .voice-tab.has-player:not(.media-tab) .content { grid-template-columns: minmax(0, 1fr); }
     .voice-panel { display: grid; gap: .7rem; }
@@ -734,6 +729,48 @@
     #voice-form { grid-template-columns: minmax(0,1fr) auto; margin: 0; }
     #voice-input { min-width: 0; }
     #voice-login { justify-self: start; }
+    main[data-frame-layout="wide"] .dashboard { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+    .media-tab.has-player main[data-frame-layout="wide"] .playback { grid-template-columns: minmax(0, 1fr) minmax(12rem, 21%); }
+    .media-tab.has-player main[data-frame-layout="wide"] .player-stage { grid-row: 1 / span 3; }
+    .media-tab.has-player main[data-frame-layout="wide"] :is(.track-widget, .player-tools, #player-status) { grid-column: 2; }
+    .frame-actions { display: flex; gap: .3rem; flex-wrap: wrap; justify-content: end; }
+    #frame-preview { overflow-wrap: anywhere; }
+    .dashboard { align-items: start; }
+    .conditions-panel { padding: .65rem .8rem; }
+    .conditions-panel .panel-heading { min-height: 40px; }
+    .weather-view { gap: .3rem; }
+    #area { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .weather-summary { gap: .15rem .55rem; }
+    #gps-details summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; gap: .4rem; color: var(--muted); font-size: .79rem; }
+    #gps-details summary::before { content: "›"; }
+    #gps-details[open] summary::before { content: "⌄"; }
+    #gps-details dl { margin-top: .25rem; }
+    .tabs.segmented button, .top-actions .icon-button, #road-map-toggle { align-content: center; justify-content: center; }
+    .tabs.segmented button[aria-current]::after { left: 50%; transform: translateX(-50%); bottom: .1rem; }
+    .mode-switch .mode-thumb { left: .25rem; width: calc(50% - .25rem); }
+    .mode-switch .art-icon { margin: 0; align-self: center; justify-self: center; grid-row: 1; }
+    .mode-switch .art-phone { grid-column: 1; }
+    .mode-switch .art-car { grid-column: 2; }
+    #tracking, #map { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; line-height: 1.2; }
+    #tracking::before { flex: none; margin: 0; }
+    .panel-title { align-items: center; }
+    .art-icon { margin-block: 0; flex-shrink: 0; align-self: center; justify-self: center; }
+    .limit-sign {
+      display: grid; place-items: center; width: 3.9rem; height: 3.9rem;
+      background: url("/assets/limit-centered.webp?v=4") center / contain no-repeat;
+      line-height: 1; font-family: system-ui, sans-serif;
+    }
+    .limit-sign::before { content: none; }
+    #road-limit { position: relative; text-align: center; transform: translateY(-.035em); }
+    #road-limit[data-empty="true"] { color: transparent; transform: none; }
+    #road-limit[data-empty="true"]::after {
+      position: absolute; top: 50%; left: 50%; width: .66em; height: .1em;
+      transform: translate(-50%, -50%); border-radius: .06em; content: ""; background: #101924;
+    }
+    .art-direction { background: url("/assets/extra-chrome.webp") 100% 100% / 200% 200% no-repeat; transform: rotate(var(--turn-rotation, -45deg)); }
+    @media (hover: none) {
+      .tabs.segmented button:hover:not([aria-current]), .top-actions > button:hover { background: transparent; }
+    }
   </style>
 </head>
 <body>
@@ -771,7 +808,7 @@
           <div class="speed-row">
             <div class="speed"><span id="speed">—</span> <small>km/h</small></div>
             <div class="road-limit" aria-label="Giới hạn tốc độ theo bản đồ">
-              <span class="limit-sign" id="road-limit">—</span>
+              <span class="limit-sign"><span id="road-limit" data-empty="true">—</span></span>
               <span class="muted" id="road-status">Tối đa · chưa rõ</span>
             </div>
           </div>
@@ -801,14 +838,17 @@
             <p id="area">—</p>
             <div class="metrics"><span id="weather-art" class="art-icon" aria-hidden="true" hidden></span><span id="temperature">—</span><span id="weather">—</span></div>
           </div>
-          <p id="conditions-status" class="muted" role="status">Thời tiết theo GPS.</p>
-          <dl>
+          <p id="conditions-status" class="muted" role="status">Chờ GPS.</p>
+          <details id="gps-details">
+            <summary>Chi tiết GPS</summary>
+            <dl>
             <div class="metric"><dt>Tọa độ</dt><dd id="position">—</dd></div>
             <div class="metric"><dt>Độ chính xác</dt><dd id="accuracy">—</dd></div>
             <div class="metric"><dt>Hướng di chuyển</dt><dd id="heading">—</dd></div>
             <div class="metric"><dt>Cập nhật lúc</dt><dd id="updated">—</dd></div>
           </dl>
-          <a id="map" target="_blank" rel="noopener noreferrer" hidden><span class="art-icon art-map" aria-hidden="true"></span>Bản đồ</a>
+            <a id="map" target="_blank" rel="noopener noreferrer" hidden><span class="art-icon art-map" aria-hidden="true"></span>Bản đồ</a>
+          </details>
           </div>
           <div id="road-map-view" hidden>
             <canvas id="road-map" width="420" height="160" aria-label="Sơ đồ đường và cảnh báo gần vị trí GPS"></canvas>
@@ -858,7 +898,7 @@
           </div>
         </div>
         <div id="charging-guidance" hidden>
-          <span id="charging-turn-icon" aria-hidden="true">↑</span>
+          <span id="charging-turn-icon" class="art-icon art-direction" aria-hidden="true"></span>
           <div><strong id="charging-turn"></strong><p id="charging-trip" class="muted"></p></div>
           <div class="guidance-actions">
             <button id="voice-guidance" class="secondary" type="button" aria-pressed="false">Giọng nói</button>
@@ -966,12 +1006,15 @@
       <div class="settings-fields" id="frame-fields" hidden>
         <label>Thiết bị<select id="frame-mode"><option value="phone">Điện thoại</option><option value="car">Xe</option></select></label>
         <label>Khung mẫu<select id="frame-preset"><option value="auto">Tự động</option><option value="iphone">iPhone 15 Pro Max · 430×932</option><option value="car-compact">Xe · 1024×600</option><option value="car-wide">Xe · 1280×720</option><option value="custom">Tùy chỉnh</option></select></label>
-        <label>Rộng tối đa (px)<input id="frame-width" type="number" min="0" max="3840" inputmode="numeric" placeholder="Tự động"></label>
-        <label>Cao tối đa (px)<input id="frame-height" type="number" min="0" max="2160" inputmode="numeric" placeholder="Tự động"></label>
+        <label>Width · Rộng (px)<input id="frame-width" type="number" min="0" max="3840" inputmode="numeric" placeholder="Tự động"></label>
+        <label>Height · Cao (px)<input id="frame-height" type="number" min="0" max="3840" inputmode="numeric" placeholder="Tự động"></label>
         <label>Lề ngang (px)<input id="frame-x" type="number" min="0" max="120" inputmode="numeric" placeholder="0"></label>
         <label>Lề dọc (px)<input id="frame-y" type="number" min="0" max="120" inputmode="numeric" placeholder="0"></label>
         <output id="frame-preview" class="muted"></output>
-        <button id="reset-frame" class="flat-control" type="button">Đặt lại</button>
+        <div class="frame-actions">
+          <button id="swap-frame" class="secondary" type="button">Đổi dọc/ngang</button>
+          <button id="reset-frame" class="flat-control" type="button">Đặt lại</button>
+        </div>
       </div>
     </form>
   </dialog>
