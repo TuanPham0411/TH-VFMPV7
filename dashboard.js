@@ -104,17 +104,22 @@ const mediaView = document.getElementById("media");
 
 const chargingTab = document.getElementById("charging-tab");
 const chargingView = document.getElementById("charging-view");
+const voiceTab = document.getElementById("voice-chat-tab");
+const voiceView = document.getElementById("voice-chat-view");
 
 function showAppTab(tab) {
-  window.dispatchEvent(new CustomEvent("mpv7tabchange", { detail: { showGps: tab !== "youtube" } }));
+  window.dispatchEvent(new CustomEvent("mpv7tabchange", { detail: { tab, showGps: tab !== "youtube" } }));
   document.body.classList.toggle("media-tab", tab === "youtube");
   document.body.classList.toggle("charging-tab", tab === "charging");
+  document.body.classList.toggle("voice-tab", tab === "voice");
   dashboardView.hidden = tab !== "gps";
   mediaView.hidden = tab !== "youtube";
   chargingView.hidden = tab !== "charging";
+  voiceView.hidden = tab !== "voice";
   dashboardTab.toggleAttribute("aria-current", tab === "gps");
   youtubeTab.toggleAttribute("aria-current", tab === "youtube");
   chargingTab.toggleAttribute("aria-current", tab === "charging");
+  voiceTab.toggleAttribute("aria-current", tab === "voice");
 }
 
 function showDashboardTab(showGps) {
@@ -124,6 +129,7 @@ function showDashboardTab(showGps) {
 dashboardTab.addEventListener("click", () => showAppTab("gps"));
 youtubeTab.addEventListener("click", () => showAppTab("youtube"));
 chargingTab.addEventListener("click", () => showAppTab("charging"));
+voiceTab.addEventListener("click", () => showAppTab("voice"));
 
 const settings = document.getElementById("ui-settings");
 const settingsButton = document.getElementById("settings-button");

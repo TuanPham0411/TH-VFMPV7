@@ -7,6 +7,7 @@
 !playlist.js
 !road.js
 !charging.js
+!voice-chat.js
 !assets/
 !assets/*.png
 !assets/*.webp

@@ -1,3 +1,4 @@
+import { askVoiceChat, voiceChatEnabled } from "./voice-chat.mjs";
 import { createServer } from "node:http";
 import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -110,7 +111,7 @@ async function handle(request, response) {
     .get(hash(token), now());
 
   if (method === "GET" && url === "/api/session") {
-    return reply(response, 200, { clientId, youtubeSearch: Boolean(youtubeKey), user: session ? { name: session.name } : null });
+    return reply(response, 200, { clientId, youtubeSearch: Boolean(youtubeKey), voiceChat: voiceChatEnabled, user: session ? { name: session.name } : null });
   }
   if (method === "POST" && url === "/api/login") {
     if (!clientId) return reply(response, 503, { error: "Chưa cấu hình đăng nhập Google." });
@@ -139,6 +140,11 @@ async function handle(request, response) {
     if (token) db.prepare("DELETE FROM sessions WHERE hash = ?").run(hash(token));
     response.setHeader("Set-Cookie", cookie("", 0));
     return reply(response, 200, {});
+  }
+  if (method === "POST" && url === "/api/voice-chat") {
+    if (!session) return reply(response, 401, { error: "Hãy đăng nhập Google để dùng ChatGPT." });
+    const result = await askVoiceChat(session.subject, await json(request));
+    return reply(response, result.status, result.payload);
   }
   if (!session) return reply(response, 401, { error: "Hãy đăng nhập để dùng playlist." });
 

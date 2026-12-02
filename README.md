@@ -119,3 +119,9 @@ nói** dùng giọng tiếng Việt nếu thiết bị hỗ trợ. Khi xe đi ch
 độ trạm khi cần dùng ứng dụng bản đồ ngoài. Địa chỉ, giờ mở cửa, số vị trí và thông số chỉ hiện theo
 thông tin đã được lập bản đồ. Dữ liệu không cung cấp trạng thái trụ trực tiếp.
 Ảnh tia sét và camera dùng theo giấy phép MIT của Microsoft Fluent Emoji.
+
+Tab **ChatGPT** hỗ trợ gõ câu hỏi hoặc nhấn **Bật mic** và nói “Hi GPT” rồi
+nói câu hỏi. Trình duyệt nhận giọng nói, web gửi phần chữ đến API và đọc câu
+trả lời trên thiết bị. Mic tắt khi rời tab ChatGPT hoặc khi trang bị ẩn.
+Đăng nhập Google để sử dụng. Khi triển khai, đặt `OPENAI_API_KEY` trong
+GitHub Actions **Repository secrets** hoặc môi trường Compose chạy thủ công.

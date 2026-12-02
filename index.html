@@ -721,6 +721,19 @@
     #charging-turn { display: block; overflow-wrap: anywhere; }
     #charging-alert { color: var(--accent); }
     #start-guidance { margin-right: .25rem; }
+    .art-chat { background: url("/assets/chat-3d.png") center / 82% auto no-repeat; }
+    .voice-tab .playback { display: none; }
+    .car-mode.voice-tab.has-player:not(.media-tab) .content, .voice-tab.has-player:not(.media-tab) .content { grid-template-columns: minmax(0, 1fr); }
+    .voice-panel { display: grid; gap: .7rem; }
+    .voice-stage { display: grid; justify-items: center; gap: .35rem; padding: .5rem; }
+    #voice-wake { min-width: 7rem; min-height: 52px; }
+    #voice-wake[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--edge); }
+    #voice-status { text-align: center; }
+    #last-exchange { display: grid; gap: .4rem; }
+    #last-exchange p { overflow-wrap: anywhere; white-space: pre-line; }
+    #voice-form { grid-template-columns: minmax(0,1fr) auto; margin: 0; }
+    #voice-input { min-width: 0; }
+    #voice-login { justify-self: start; }
   </style>
 </head>
 <body>
@@ -744,6 +757,7 @@
         <button type="button" id="dashboard-tab" aria-label="Bảng GPS" title="Bảng GPS" aria-controls="dashboard-view" aria-current="true"><span class="art-icon art-gps" aria-hidden="true"></span></button>
         <button type="button" id="youtube-tab" aria-label="YouTube &amp; playlist" title="YouTube &amp; playlist" aria-controls="media"><span class="art-icon art-youtube" aria-hidden="true"></span></button>
         <button type="button" id="charging-tab" aria-label="Trạm sạc VinFast" title="Trạm sạc VinFast" aria-controls="charging-view"><span class="art-icon art-charge" aria-hidden="true"></span></button>
+        <button type="button" id="voice-chat-tab" aria-label="Đàm thoại ChatGPT" title="Đàm thoại ChatGPT" aria-controls="voice-chat-view"><span class="art-icon art-chat" aria-hidden="true"></span></button>
       </nav>
       <button type="button" id="mode-switch" class="mode-switch secondary" role="switch" aria-label="Chế độ màn hình xe" aria-checked="false">
         <span class="mode-thumb" aria-hidden="true"></span>
@@ -806,6 +820,25 @@
           </div>
         </section>
       </div>
+      <section class="panel voice-panel" id="voice-chat-view" aria-labelledby="voice-chat-title" hidden>
+        <div class="panel-heading">
+          <h2 class="panel-title" id="voice-chat-title"><span class="art-icon art-chat" aria-hidden="true"></span>ChatGPT</h2>
+          <button id="clear-voice-chat" class="secondary" type="button">Cuộc trò chuyện mới</button>
+        </div>
+        <div class="voice-stage">
+          <button id="voice-wake" type="button" aria-pressed="false">Bật mic</button>
+          <p id="voice-status" class="muted" role="status">Bật mic, nói “Hi GPT”, rồi đặt câu hỏi.</p>
+        </div>
+        <div id="last-exchange">
+          <p id="voice-question" class="muted" hidden></p>
+          <p id="voice-answer" aria-live="polite" hidden></p>
+        </div>
+        <form id="voice-form">
+          <input id="voice-input" aria-label="Câu hỏi cho ChatGPT" placeholder="Nhập câu hỏi…" maxlength="1200" required>
+          <button type="submit">Gửi</button>
+        </form>
+        <button id="voice-login" class="secondary" type="button" hidden>Đăng nhập Google</button>
+      </section>
       <section class="panel charge-panel" id="charging-view" aria-labelledby="charging-title" hidden>
         <div class="panel-heading">
           <h2 class="panel-title" id="charging-title"><span class="art-icon art-charge" aria-hidden="true"></span>Trạm sạc VinFast / V-GREEN</h2>
@@ -845,7 +878,10 @@
           </div>
         </div>
         <p class="muted">Tra cứu theo bản đồ công khai. Kiểm tra tình trạng trụ trong V-GREEN trước khi đi.</p>
-        <a href="https://vgreen.net/" target="_blank" rel="noopener noreferrer">Thông tin V-GREEN</a>
+        <div class="station-actions">
+          <a href="https://vgreen.net/" target="_blank" rel="noopener noreferrer">Thông tin V-GREEN</a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Tr%E1%BA%A1m%20s%E1%BA%A1c%20VinFast%20V-GREEN" target="_blank" rel="noopener noreferrer">Tìm trên Google Maps</a>
+        </div>
       </section>
       <section class="panel" id="media" aria-label="YouTube và danh sách phát" hidden>
         <div class="media-account">
@@ -957,5 +993,6 @@
   <script data-cfasync="false" src="playlist.js"></script>
   <script data-cfasync="false" src="road.js"></script>
   <script data-cfasync="false" src="charging.js"></script>
+  <script data-cfasync="false" src="voice-chat.js"></script>
 </body>
 </html>
