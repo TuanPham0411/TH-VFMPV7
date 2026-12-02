@@ -77,3 +77,19 @@ dùng phiên YouTube đang có trên thiết bị.
 Khi quay về tab **Bảng GPS**, khung phát vẫn hiển thị và giữ nguyên phiên phát.
 Trang gửi lệnh tạm dừng khi trình duyệt báo rằng trang bị ẩn hoặc rời đi. Việc tạm
 dừng khi có cuộc gọi còn phụ thuộc hệ điều hành và trình duyệt của thiết bị.
+
+## Dữ liệu đường bộ và tìm kiếm YouTube
+
+Giới hạn tốc độ và điểm giao thông lấy từ OpenStreetMap qua Overpass. Vòng
+biển báo chỉ hiện số khi định vị đủ chính xác và các đoạn đường gần đó không
+cho kết quả mâu thuẫn. Biển báo trên đường là nguồn để người lái đối chiếu.
+Biểu tượng kèm khoảng cách thể hiện điểm gần vị trí, kể cả điểm trên đường bên cạnh.
+
+Để mở tìm kiếm trong web, bật **YouTube Data API v3** trong Google Cloud, tạo
+khóa chỉ dành cho API này và lưu vào GitHub Actions **Secrets** với tên
+`YOUTUBE_API_KEY`. Khi chạy Compose thủ công, đặt khóa trong môi trường của
+server. Playlist đã lưu ở bản cũ được chuyển sang **Yêu thích** khi nâng cấp.
+
+Nút **Phát khi xem GPS** giữ một khung YouTube nhỏ trên bảng GPS. Khi rời
+trang hoặc khóa màn hình, YouTube và hệ điều hành quyết định phiên phát,
+và trang yêu cầu tạm dừng khi nhận được sự kiện ẩn trang.

@@ -50,18 +50,20 @@ window.addEventListener("gpsfix", async ({ detail: coords }) => {
   const current = forecast.value?.current;
   const location = place.value;
   temperature.textContent = Number.isFinite(current?.temperature_2m) ? number.format(current.temperature_2m) + " °C" : "—";
-  weather.textContent = Number.isFinite(current?.weather_code) ? weatherText(current.weather_code) : "—";
+  const code = current?.weather_code;
+  weather.textContent = Number.isFinite(code) ? weatherText(code) : "—";
+  weather.dataset.icon = !Number.isFinite(code) ? "" : code === 0 ? "☼" : code <= 48 ? "☁︎" : code < 95 ? "☂︎" : "ϟ";
   area.textContent = location
     ? [...new Set([location.locality || location.city, location.principalSubdivision, location.countryName].filter(Boolean))].join(", ") || "—"
     : "—";
-  conditionsStatus.textContent = current && location ? "Dữ liệu thời tiết theo vị trí gần đúng." :
-    "Một số thông tin theo khu vực chưa tải được.";
+  conditionsStatus.textContent = current && location ? "Theo GPS" : "Chưa đủ dữ liệu khu vực.";
 });
 
 window.addEventListener("gpsstop", () => {
   lookup?.abort();
   lastLookup = undefined;
   for (const field of [temperature, weather, area]) field.textContent = "—";
+  weather.dataset.icon = "";
   conditionsStatus.textContent = initialConditionsStatus;
 });
 

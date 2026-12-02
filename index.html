@@ -204,6 +204,8 @@
     .metrics { display: flex; align-items: baseline; gap: .5rem; }
     #temperature { color: var(--accent); font-size: 1.65rem; font-weight: 760; white-space: nowrap; }
     #weather { color: var(--muted); font-size: .85rem; }
+    #weather::before { color: var(--accent); content: attr(data-icon) " "; }
+    .media-tab .player-tools button[hidden] { display: none; }
     dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .4rem; }
     .metric {
       min-width: 0;
@@ -270,6 +272,89 @@
       .top-actions { gap: .3rem; }
       .brand { gap: .35rem; }
     }
+    .speed-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+    .speed-panel { min-height: 0; }
+    .speed { font-size: clamp(3.1rem, 8vw, 6.1rem); }
+    .road-limit { display: grid; justify-items: center; gap: .18rem; flex: none; }
+    .limit-sign {
+      display: grid; place-items: center; width: 3.5rem; height: 3.5rem;
+      border: .3rem solid #dc4b47; border-radius: 50%; color: #101924; background: #fff;
+      font-size: 1.4rem; font-weight: 850; font-variant-numeric: tabular-nums;
+    }
+    #road-status { font-size: .65rem; }
+    .road-reminders { display: flex; gap: .35rem; min-height: 1.65rem; margin-top: .15rem; }
+    .road-sign { border: 1px solid var(--edge); border-radius: .4rem; padding: .12rem .45rem; color: var(--text); background: var(--raised); font-size: .82rem; }
+    .over-limit #speed { color: #e15b55; }
+    .speed-controls { padding-top: .4rem; }
+    .conditions-panel { gap: .4rem; }
+    .conditions-panel .metric { padding-block: .28rem; }
+    .conditions-panel #map { min-height: 44px; }
+    .conditions-panel #conditions-status { font-size: .74rem; }
+    .media-tab .content, .media-tab.has-player .content { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
+    .media-tab .playback { display: block; padding: .45rem; }
+    .media-tab #media { padding: .55rem .7rem; }
+    .media-tab #media > * + * { margin-top: .27rem; }
+    .media-tab #player iframe, .media-tab .player-placeholder {
+      width: 100%; height: clamp(200px, 38vh, 340px); height: clamp(200px, 38dvh, 340px);
+    }
+    .player-placeholder { display: none; align-items: center; justify-content: center; gap: .5rem; border-radius: .65rem; background: #070e18; color: #d6e4f1; font-size: .9rem; }
+    .media-tab:not(.has-player) .player-placeholder { display: flex; }
+    .player-tools, .library-toolbar, .queue-nav { display: flex; align-items: center; gap: .35rem; min-width: 0; }
+    .player-tools:has(button:not([hidden])) { margin-top: .25rem; }
+    .player-tools #stop-video { margin-top: 0; }
+    #library { min-width: 0; }
+    #library > * + * { margin-top: .25rem; }
+    .library-toolbar select { min-width: 0; flex: 1; }
+    select {
+      min-height: 44px; padding: .35rem .45rem; border-radius: .6rem;
+      border: 1px solid var(--edge); color: var(--text); background: var(--raised); font: inherit;
+    }
+    .library-toolbar button, .queue-nav button, .player-tools button { padding-inline: .55rem; font-size: .82rem; }
+    .library-toolbar button:not(#new-track), .queue-nav button, #playlist li button:not(:first-child) { min-width: 44px; }
+    #search-form { grid-template-columns: minmax(0, 1fr) auto; margin: 0; }
+    #search-form input { margin: 0; }
+    #search-form button { font-size: .82rem; padding-inline: .6rem; }
+    #playlist { margin: 0; }
+    #playlist li { grid-template-columns: minmax(0, 1fr) auto auto; gap: .28rem; }
+    #playlist li button { padding-inline: .45rem; font-size: .82rem; }
+    #playlist li button:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .queue-nav { justify-content: space-between; }
+    #playlist-status:empty, #player-status:empty { display: none; }
+    #playlist-status { font-size: .76rem; }
+    dialog { color: var(--text); max-width: min(26rem, calc(100% - 1.2rem)); width: 100%; }
+    dialog::backdrop { background: #020710bf; }
+    #edit-form { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: .45rem; }
+    @media (min-width: 51rem) and (orientation: landscape) {
+      .car-mode .speed-panel { min-height: 0; }
+      .car-mode .speed { font-size: clamp(3.8rem, 13vh, 7rem); }
+    }
+    @media (max-height: 740px) {
+      .media-tab main { padding-block: .3rem; }
+      .media-tab .topbar, .media-tab .toolbar { margin-bottom: .35rem; }
+      .media-tab #player iframe, .media-tab .player-placeholder { height: clamp(200px, 33vh, 260px); }
+    }
+    @media (min-width: 43rem) and (max-height: 740px) {
+      .media-tab.has-player .playback { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; align-items: start; }
+      .media-tab .player-tools { align-items: stretch; flex-direction: column; margin: 0; }
+      .media-tab #player-status { grid-column: 1 / -1; }
+    }
+    @media (max-width: 29rem) {
+      .library-toolbar button, #search-form button { padding-inline: .36rem; }
+      .player-tools button { padding-inline: .45rem; }
+    }
+    @media (max-width: 42.9rem) {
+      .has-player:not(.media-tab) #player iframe { height: 200px; }
+      .has-player:not(.media-tab) .playback { padding: .45rem; }
+      .has-player:not(.media-tab) .conditions-panel dl { gap: .25rem; }
+      .has-player:not(.media-tab) .conditions-panel .metric { padding: .15rem .35rem; }
+      .has-player:not(.media-tab) .conditions-panel { gap: .25rem; }
+      .has-player:not(.media-tab) .conditions-panel #map { min-height: 34px; }
+      .has-player:not(.media-tab) .road-reminders:empty { min-height: 0; }
+      .has-player:not(.media-tab) .speed-panel { padding-block: .5rem; }
+      .has-player:not(.media-tab) .speed { font-size: 3rem; }
+      .has-player:not(.media-tab) .speed-controls { padding-top: .25rem; }
+    }
   </style>
 </head>
 <body>
@@ -301,11 +386,18 @@
       <div class="dashboard dashboard-view" id="dashboard-view">
         <section class="panel speed-panel" aria-labelledby="speed-label">
           <h2 class="panel-title" id="speed-label"><span class="icon" aria-hidden="true">◴</span>Tốc độ GPS</h2>
-          <div class="speed"><span id="speed">—</span> <small>km/h</small></div>
+          <div class="speed-row">
+            <div class="speed"><span id="speed">—</span> <small>km/h</small></div>
+            <div class="road-limit" aria-label="Giới hạn tốc độ theo bản đồ">
+              <span class="limit-sign" id="road-limit">—</span>
+              <span class="muted" id="road-status">Chưa rõ giới hạn</span>
+            </div>
+          </div>
+          <div class="road-reminders" id="road-signs" aria-label="Điểm giao thông gần vị trí hiện tại"></div>
           <p class="muted" id="speed-source">Chưa có dữ liệu tốc độ</p>
           <div class="speed-controls">
             <button id="tracking" type="button">Bật GPS</button>
-            <p id="status" class="muted" role="status">Bật GPS để lấy vị trí của thiết bị.</p>
+            <p id="status" class="muted" role="status">GPS đang tắt.</p>
           </div>
         </section>
         <section class="panel conditions-panel" aria-labelledby="conditions-label">
@@ -314,44 +406,73 @@
             <p id="area">—</p>
             <div class="metrics"><span id="temperature">—</span><span id="weather">—</span></div>
           </div>
-          <p id="conditions-status" class="muted" role="status">Khi bật GPS, tọa độ gần đúng được dùng để tra thời tiết và tên khu vực.</p>
+          <p id="conditions-status" class="muted" role="status">Thời tiết theo GPS.</p>
           <dl>
             <div class="metric"><dt>Tọa độ</dt><dd id="position">—</dd></div>
             <div class="metric"><dt>Độ chính xác</dt><dd id="accuracy">—</dd></div>
             <div class="metric"><dt>Hướng di chuyển</dt><dd id="heading">—</dd></div>
             <div class="metric"><dt>Cập nhật lúc</dt><dd id="updated">—</dd></div>
           </dl>
-          <a id="map" target="_blank" rel="noopener noreferrer" hidden>Mở vị trí trên OpenStreetMap</a>
+          <a id="map" target="_blank" rel="noopener noreferrer" hidden>⌖ Bản đồ</a>
         </section>
       </div>
-      <section class="panel" id="media" aria-labelledby="media-title" hidden>
-        <h2 class="panel-title" id="media-title"><span class="icon icon-play" aria-hidden="true"></span>YouTube và danh sách phát</h2>
+      <section class="panel" id="media" aria-label="YouTube và danh sách phát" hidden>
         <div class="media-account">
           <p id="account" class="muted" hidden></p>
           <div id="google-signin"></div>
           <button id="signout" class="secondary" type="button" hidden>Đăng xuất</button>
         </div>
         <p id="login-status" class="muted" role="status">Đang kiểm tra đăng nhập…</p>
-        <button id="retry-login" type="button" class="secondary" hidden>Thử lại đăng nhập</button>
-        <form id="playlist-form" hidden>
-          <label>Liên kết YouTube<input id="video-url" type="url" placeholder="https://youtu.be/…" required></label>
-          <label>Tên hiển thị<input id="video-name" maxlength="100" placeholder="Không bắt buộc"></label>
-          <button type="submit">Thêm</button>
-        </form>
-        <p id="playlist-status" class="muted" role="status">Đăng nhập để mở danh sách phát của bạn.</p>
-        <ol id="playlist"></ol>
-        <a id="youtube-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>Mở YouTube bằng tài khoản trên thiết bị</a>
+        <button id="retry-login" type="button" class="secondary" hidden>Thử lại</button>
+        <div id="library" hidden>
+          <div class="library-toolbar">
+            <select id="playlist-select" aria-label="Chọn playlist"></select>
+            <button id="new-playlist" class="secondary" type="button" aria-label="Tạo playlist">＋</button>
+            <button id="edit-playlist" class="secondary" type="button" aria-label="Đổi tên playlist">✎</button>
+            <button id="delete-playlist" class="secondary" type="button" aria-label="Xóa playlist">×</button>
+            <button id="new-track" type="button">Thêm link</button>
+          </div>
+          <form id="search-form">
+            <input id="search-query" aria-label="Tìm video YouTube" placeholder="Tìm trên YouTube…" maxlength="100" required>
+            <button type="submit">Tìm</button>
+          </form>
+          <ol id="playlist" aria-label="Nội dung danh sách"></ol>
+          <div class="queue-nav" id="queue-nav" hidden>
+            <button id="previous-track" class="secondary" type="button" aria-label="Mục trước">‹</button>
+            <span id="queue-count" class="muted"></span>
+            <button id="back-to-playlist" class="secondary" type="button" hidden>Playlist</button>
+            <button id="next-track" class="secondary" type="button" aria-label="Mục sau">›</button>
+          </div>
+        </div>
+        <p id="playlist-status" class="muted" role="status">Đăng nhập để mở playlist.</p>
       </section>
       <section class="panel playback" aria-label="Trình phát YouTube">
+        <div class="player-placeholder"><span class="icon icon-play" aria-hidden="true"></span> Chọn video để phát</div>
         <div id="player"></div>
-        <button id="stop-video" class="secondary" type="button" hidden>Dừng video</button>
+        <div class="player-tools">
+          <button id="background-play" class="secondary" type="button" hidden>Phát khi xem GPS</button>
+          <button id="stop-video" class="secondary" type="button" hidden>Dừng</button>
+        </div>
         <p id="player-status" class="muted" role="status" hidden></p>
       </section>
     </div>
   </main>
+  <dialog id="editor" class="panel">
+    <form id="edit-form">
+      <h2 id="edit-heading"></h2>
+      <label id="edit-link-label">Link YouTube<input id="edit-link" type="url"></label>
+      <label>Tên<input id="edit-name" maxlength="100"></label>
+      <p id="edit-message" class="muted" role="status"></p>
+      <div class="dialog-actions">
+        <button id="cancel-edit" class="secondary" type="button">Hủy</button>
+        <button type="submit">Lưu</button>
+      </div>
+    </form>
+  </dialog>
   <noscript>Hãy bật JavaScript để dùng GPS, đổi tab và đăng nhập.</noscript>
   <script data-cfasync="false" src="gps.js"></script>
   <script data-cfasync="false" src="dashboard.js"></script>
   <script data-cfasync="false" src="playlist.js"></script>
+  <script data-cfasync="false" src="road.js"></script>
 </body>
 </html>

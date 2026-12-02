@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 20
     env:
       GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
     steps:
       - name: Check out the deployment revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -37,15 +38,23 @@ jobs:
           grep -Fq 'id="account-button"' <<< "$page"
           grep -Fq 'function showDashboardTab' <<< "$page"
           grep -Fq 'id="theme-button"' <<< "$page"
+          grep -Fq 'id="road-limit"' <<< "$page"
+          grep -Fq 'id="playlist-select"' <<< "$page"
           session=$(docker compose --project-name th-vfmpv7 exec -T web wget -Y off -qO- --header 'Host: mpv7.th.io.vn' http://127.0.0.1/api/session)
           if grep -Fq '"clientId":""' <<< "$session"; then
             echo "::warning title=Google Sign-In::GOOGLE_CLIENT_ID is missing on the deployed server."
           else
             echo "::notice title=Google Sign-In::The deployed server has a Google Client ID."
           fi
+          if grep -Fq '"youtubeSearch":true' <<< "$session"; then
+            echo "::notice title=YouTube Search::The deployed server has a YouTube Data API key."
+          else
+            echo "::warning title=YouTube Search::YOUTUBE_API_KEY is missing. The playlist and link controls remain available."
+          fi
           if public_page=$(curl -fsS --retry 2 --max-time 10 https://mpv7.th.io.vn/) &&
              grep -Fq 'id="account-button"' <<< "$public_page" &&
-             grep -Fq 'id="theme-button"' <<< "$public_page" &&
+             grep -Fq 'id="road-limit"' <<< "$public_page" &&
+             grep -Fq 'id="playlist-select"' <<< "$public_page" &&
              curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/drive-night.webp -o /dev/null &&
              curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/vinfast.png -o /dev/null; then
             echo "::notice title=Public page::The updated page is served by mpv7.th.io.vn."

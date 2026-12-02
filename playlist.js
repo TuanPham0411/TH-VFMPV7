@@ -1,12 +1,30 @@
-const playlistForm = document.getElementById("playlist-form");
-const videoUrl = document.getElementById("video-url");
-const videoName = document.getElementById("video-name");
+const library = document.getElementById("library");
+const listSelect = document.getElementById("playlist-select");
 const playlistStatus = document.getElementById("playlist-status");
 const playlist = document.getElementById("playlist");
+const queueNav = document.getElementById("queue-nav");
+const queueCount = document.getElementById("queue-count");
+const previousTrack = document.getElementById("previous-track");
+const nextTrack = document.getElementById("next-track");
+const backToPlaylist = document.getElementById("back-to-playlist");
+const newPlaylist = document.getElementById("new-playlist");
+const editPlaylist = document.getElementById("edit-playlist");
+const deletePlaylist = document.getElementById("delete-playlist");
+const newTrack = document.getElementById("new-track");
+const searchForm = document.getElementById("search-form");
+const searchQuery = document.getElementById("search-query");
+const editor = document.getElementById("editor");
+const editForm = document.getElementById("edit-form");
+const editLink = document.getElementById("edit-link");
+const editName = document.getElementById("edit-name");
+const editMessage = document.getElementById("edit-message");
+const editHeading = document.getElementById("edit-heading");
+const editLinkLabel = document.getElementById("edit-link-label");
 const player = document.getElementById("player");
 const stopVideo = document.getElementById("stop-video");
 const playerStatus = document.getElementById("player-status");
-const youtubeLink = document.getElementById("youtube-link");
+const backgroundPlay = document.getElementById("background-play");
+const mediaAccount = document.querySelector(".media-account");
 const account = document.getElementById("account");
 const accountButton = document.getElementById("account-button");
 const loginStatus = document.getElementById("login-status");
@@ -14,6 +32,12 @@ const retryLogin = document.getElementById("retry-login");
 const signout = document.getElementById("signout");
 const googleSignIn = document.getElementById("google-signin");
 let items = [];
+let playlists = [];
+let selectedList = null;
+let searchItems = null;
+let activeIndex = 0;
+let saveEditor;
+let tracksVersion = 0;
 let activeItem;
 let clientId;
 let loginSetup;
@@ -47,7 +71,7 @@ function clearPlayer() {
   youtubePlayer = undefined;
   playerFrame = undefined;
   player.replaceChildren();
-  stopVideo.hidden = true;
+  stopVideo.hidden = backgroundPlay.hidden = true;
   playerStatus.hidden = true;
   document.body.classList.remove("has-player");
   pausePending = false;
@@ -65,6 +89,7 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", pauseForInterruption);
 stopVideo.addEventListener("click", clearPlayer);
+backgroundPlay.addEventListener("click", () => showDashboardTab(true));
 
 function parseYouTube(link) {
   let url;
@@ -99,7 +124,7 @@ async function play(item) {
   if (item.kind === "playlist") {
     url.searchParams.set("list", item.youtubeId);
   } else {
-    const nextVideos = items.slice(items.indexOf(item) + 1)
+    const nextVideos = (items.includes(item) ? items.slice(items.indexOf(item) + 1) : [])
       .filter((entry) => entry.kind === "video").map((entry) => entry.youtubeId);
     if (nextVideos.length) url.searchParams.set("playlist", nextVideos.join(","));
   }
@@ -110,7 +135,7 @@ async function play(item) {
   frame.allowFullscreen = true;
   playerFrame = frame;
   player.replaceChildren(frame);
-  stopVideo.hidden = false;
+  stopVideo.hidden = backgroundPlay.hidden = false;
   document.body.classList.add("has-player");
   try {
     const yt = await loadYouTubeSdk();
@@ -141,92 +166,240 @@ async function play(item) {
   }
 }
 
-function renderPlaylist() {
-  playlist.replaceChildren();
-  for (const item of items) {
-    const row = document.createElement("li");
-    const watch = document.createElement("button");
-    watch.type = "button";
-    watch.className = "secondary";
-    watch.textContent = item.title;
-    watch.addEventListener("click", () => play(item));
+function requestJson(path, method, body = {}) {
+  return getJson(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+const post = (path, body) => requestJson(path, "POST", body);
+const listPath = (list) => "/api/playlists/" + list.id;
+const tracksPath = (list) => listPath(list) + "/tracks";
+const trackPath = (list, item) => tracksPath(list) + "/" + item.id;
 
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "secondary";
-    remove.textContent = "Xóa";
-    remove.setAttribute("aria-label", "Xóa " + item.title);
-    remove.addEventListener("click", async () => {
-      remove.disabled = true;
-      const revision = accountRevision;
-      try {
-        await getJson("/api/playlist/" + item.id, { method: "DELETE" });
-        if (revision !== accountRevision) return;
-        items = items.filter((entry) => entry.id !== item.id);
-        if (activeItem === item.id) clearPlayer();
-        renderPlaylist();
-      } catch (error) {
-        if (revision === accountRevision) playlistStatus.textContent = error.message;
-        remove.disabled = false;
-      }
-    });
-    row.append(watch, remove);
+function makeButton(label, description, action) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "secondary";
+  button.textContent = label;
+  button.title = description;
+  button.setAttribute("aria-label", description);
+  button.addEventListener("click", action);
+  return button;
+}
+
+function renderPlaylist() {
+  const queue = searchItems || items;
+  const isSearch = searchItems !== null;
+  activeIndex = Math.max(0, Math.min(activeIndex, queue.length - 1));
+  playlist.replaceChildren();
+  const item = queue[activeIndex];
+  if (item) {
+    const row = document.createElement("li");
+    const watch = makeButton(item.title, "Phát " + item.title, () => play(item));
+    row.append(watch);
+    if (isSearch) {
+      const add = makeButton("＋ Lưu", "Lưu vào playlist đã chọn", () => openAddResult(item));
+      row.append(add);
+    } else {
+      row.append(
+        makeButton("✎", "Sửa " + item.title, () => openTrackEditor(item)),
+        makeButton("×", "Xóa " + item.title, () => removeTrack(item))
+      );
+    }
     playlist.append(row);
   }
+  queueNav.hidden = !isSearch && queue.length < 2;
+  queueCount.textContent = queue.length ? (activeIndex + 1) + " / " + queue.length : "0";
+  previousTrack.disabled = activeIndex === 0;
+  nextTrack.disabled = activeIndex >= queue.length - 1;
+  backToPlaylist.hidden = !isSearch;
+}
+
+function showLists() {
+  listSelect.replaceChildren();
+  if (!playlists.length) listSelect.add(new Option("Chưa có playlist", ""));
+  for (const entry of playlists) listSelect.add(new Option(entry.name, String(entry.id)));
+  listSelect.value = selectedList ? String(selectedList.id) : "";
+  listSelect.disabled = editPlaylist.disabled = deletePlaylist.disabled = newTrack.disabled = !selectedList;
+}
+
+async function selectList(list, { keepSearch = false } = {}) {
+  const version = ++tracksVersion;
+  selectedList = list;
+  showLists();
+  if (!keepSearch) {
+    searchItems = null;
+    activeIndex = 0;
+  }
+  items = [];
+  renderPlaylist();
+  if (!list) return;
+  const saved = await getJson(tracksPath(list));
+  if (version !== tracksVersion) return;
+  items = saved.items;
+  renderPlaylist();
+}
+
+async function safely(action) {
+  const revision = accountRevision;
+  try {
+    playlistStatus.textContent = "";
+    await action();
+  } catch (error) {
+    if (revision === accountRevision) playlistStatus.textContent = error.message;
+  }
+}
+
+function openEditor(heading, { link, name, linkEnabled, linkRequired, nameLimit = 100 }, save) {
+  editHeading.textContent = heading;
+  editLinkLabel.hidden = !linkEnabled;
+  editLink.disabled = !linkEnabled;
+  editLink.required = Boolean(linkRequired);
+  editLink.value = link || "";
+  editName.value = name || "";
+  editName.maxLength = nameLimit;
+  editMessage.textContent = "";
+  saveEditor = save;
+  editor.showModal();
+}
+
+function openListEditor(list) {
+  const revision = accountRevision;
+  openEditor(list ? "Đổi tên playlist" : "Tạo playlist", { name: list?.name, nameLimit: 60 }, async (name) => {
+    if (!name) throw new Error("Hãy nhập tên playlist.");
+    const result = list ? await requestJson(listPath(list), "PATCH", { name }) : await post("/api/playlists", { name });
+    if (revision !== accountRevision) return;
+    playlists = list ? playlists.map((entry) => entry.id === list.id ? result.playlist : entry) : [...playlists, result.playlist];
+    await selectList(result.playlist, { keepSearch: searchItems !== null });
+  });
+}
+
+function openTrackEditor(item) {
+  const list = selectedList;
+  if (!list) return;
+  const revision = accountRevision;
+  const link = item ? "https://www.youtube.com/" + (item.kind === "video" ? "watch?v=" : "playlist?list=") + item.youtubeId : "";
+  openEditor(item ? "Sửa mục" : "Thêm link", { link, name: item?.title, linkEnabled: true, linkRequired: true }, async (name, url) => {
+    const data = parseYouTube(url);
+    if (!data) throw new Error("Nhập link YouTube hợp lệ.");
+    data.title = name || (data.kind === "video" ? "Video " : "Playlist ") + data.youtubeId;
+    if (item) await requestJson(trackPath(list, item), "PATCH", data);
+    else await post(tracksPath(list), data);
+    if (revision === accountRevision) await selectList(list);
+  });
+}
+
+function openAddResult(item) {
+  const list = selectedList;
+  if (!list) {
+    playlistStatus.textContent = "Tạo playlist bằng nút ＋ trước khi lưu.";
+    return;
+  }
+  safely(async () => {
+    const revision = accountRevision;
+    await post(tracksPath(list), item);
+    if (revision !== accountRevision) return;
+    if (selectedList?.id === list.id) await selectList(list, { keepSearch: true });
+    playlistStatus.textContent = "Đã lưu vào " + list.name + ".";
+  });
+}
+
+function removeTrack(item) {
+  const list = selectedList;
+  if (!list || !window.confirm("Xóa mục “" + item.title + "”?")) return;
+  safely(async () => {
+    const revision = accountRevision;
+    await getJson(trackPath(list, item), { method: "DELETE" });
+    if (revision !== accountRevision) return;
+    if (activeItem === item.id) clearPlayer();
+    items = items.filter((entry) => entry.id !== item.id);
+    renderPlaylist();
+  });
 }
 
 async function showAccount(user) {
   const revision = ++accountRevision;
-  account.hidden = signout.hidden = playlistForm.hidden = youtubeLink.hidden = !user;
+  ++tracksVersion;
+  account.hidden = signout.hidden = library.hidden = !user;
+  mediaAccount.hidden = Boolean(user);
   googleSignIn.hidden = Boolean(user);
   account.textContent = user?.name || "";
   accountButton.textContent = user ? "Tài khoản" : "Đăng nhập Google";
   loginStatus.hidden = Boolean(user);
+  playlists = [];
+  selectedList = null;
   items = [];
+  searchItems = null;
+  activeIndex = 0;
+  if (editor.open) editor.close();
   clearPlayer();
+  showLists();
   renderPlaylist();
   if (user) {
-    const saved = await getJson("/api/playlist");
+    const data = await getJson("/api/playlists");
     if (revision !== accountRevision) return;
-    items = saved.items;
-    renderPlaylist();
-    playlistStatus.textContent = "Danh sách phát được lưu trong tài khoản của bạn.";
+    playlists = data.playlists;
+    await selectList(playlists[0] || null);
+    if (revision === accountRevision) playlistStatus.textContent = playlists.length ? "" : "Bấm ＋ để tạo playlist.";
   } else {
-    playlistStatus.textContent = "Đăng nhập để mở danh sách phát của bạn.";
+    playlistStatus.textContent = "";
   }
 }
 
-function post(url, body = {}) {
-  return getJson(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
-}
-
-playlistForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const item = parseYouTube(videoUrl.value.trim());
-  if (!item) {
-    playlistStatus.textContent = "Hãy dán liên kết video hoặc playlist YouTube hợp lệ.";
-    return;
-  }
-  const submit = playlistForm.querySelector("button");
-  submit.disabled = true;
-  const revision = accountRevision;
-  try {
-    const title = videoName.value.trim() || (item.kind === "video" ? "Video " : "Playlist ") + item.youtubeId;
-    const saved = await post("/api/playlist", { ...item, title });
+listSelect.addEventListener("change", () => safely(() =>
+  selectList(playlists.find((entry) => entry.id === Number(listSelect.value)), { keepSearch: searchItems !== null })
+));
+newPlaylist.addEventListener("click", () => openListEditor(null));
+editPlaylist.addEventListener("click", () => { if (selectedList) openListEditor(selectedList); });
+newTrack.addEventListener("click", () => openTrackEditor(null));
+deletePlaylist.addEventListener("click", () => {
+  const list = selectedList;
+  if (!list || !window.confirm("Xóa playlist “" + list.name + "” và các link trong đó?")) return;
+  safely(async () => {
+    const revision = accountRevision;
+    await getJson(listPath(list), { method: "DELETE" });
     if (revision !== accountRevision) return;
-    items.push(saved.item);
-    playlistForm.reset();
-    renderPlaylist();
-    playlistStatus.textContent = "Đã lưu vào danh sách phát.";
+    playlists = playlists.filter((entry) => entry.id !== list.id);
+    clearPlayer();
+    await selectList(playlists[0] || null);
+  });
+});
+
+document.getElementById("cancel-edit").addEventListener("click", () => editor.close());
+editForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const submit = editForm.querySelector('[type="submit"]');
+  submit.disabled = true;
+  try {
+    await saveEditor(editName.value.trim(), editLink.value.trim());
+    editor.close();
   } catch (error) {
-    playlistStatus.textContent = error.message;
+    editMessage.textContent = error.message;
   } finally {
     submit.disabled = false;
   }
+});
+
+previousTrack.addEventListener("click", () => { activeIndex--; renderPlaylist(); });
+nextTrack.addEventListener("click", () => { activeIndex++; renderPlaylist(); });
+backToPlaylist.addEventListener("click", () => { searchItems = null; activeIndex = 0; renderPlaylist(); });
+searchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const query = searchQuery.value.trim();
+  if (!query) return;
+  const submit = searchForm.querySelector("button");
+  submit.disabled = true;
+  safely(async () => {
+    const revision = accountRevision;
+    try {
+      const data = await getJson("/api/youtube?q=" + encodeURIComponent(query));
+      if (revision !== accountRevision) return;
+      searchItems = data.items;
+      activeIndex = 0;
+      renderPlaylist();
+      if (!searchItems.length) playlistStatus.textContent = "Không có video phù hợp.";
+    } finally {
+      submit.disabled = false;
+    }
+  });
 });
 
 signout.addEventListener("click", async () => {
@@ -303,7 +476,11 @@ function initializeLogin() {
 
 accountButton.addEventListener("click", () => {
   showDashboardTab(false);
-  if (!account.hidden || googleSignIn.childElementCount) return;
+  if (!account.hidden) {
+    mediaAccount.hidden = !mediaAccount.hidden;
+    return;
+  }
+  if (googleSignIn.childElementCount) return;
   initializeLogin();
 });
 retryLogin.addEventListener("click", initializeLogin);

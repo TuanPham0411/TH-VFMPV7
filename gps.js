@@ -83,6 +83,7 @@ function clearPosition() {
   speedSource.textContent = "Chưa có dữ liệu tốc độ";
   map.hidden = true;
   map.removeAttribute("href");
+  window.dispatchEvent(new Event("gpsstale"));
 }
 
 function stopTracking(message) {
