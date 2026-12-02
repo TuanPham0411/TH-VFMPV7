@@ -100,4 +100,5 @@ server. Playlist đã lưu ở bản cũ được chuyển sang **Yêu thích** 
 Nút mặt trời hoặc mặt trăng trên thanh trên cùng đổi nhanh Ngày/Đêm. Mục
 **Cài đặt → Khung hiển thị** lưu riêng chiều rộng, chiều cao và lề ngang/dọc
 cho Điện thoại và Xe. Chọn khung mẫu hoặc điền kích thước theo CSS px. Trang
-giới hạn khung theo cửa sổ thực tế và co đều các thành phần để vừa khung.
+giới hạn khung theo cửa sổ thực tế và co đều các thành phần để vừa khung. Ảnh
+nền Ngày/Đêm cũng được giới hạn theo đúng khung đang dùng.

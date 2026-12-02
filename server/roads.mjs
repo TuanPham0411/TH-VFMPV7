@@ -63,16 +63,41 @@ export function createRoadLookup(db) {
   let recentRequests = [];
 
   async function fetchRoads(tile) {
-    const response = await fetch("https://overpass-api.de/api/interpreter", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ data: overpassQuery(tile.center) }),
-      signal: AbortSignal.timeout(8500)
-    });
-    if (!response.ok) throw new Error("OpenStreetMap hiện chưa trả dữ liệu.");
-    const data = await response.json();
-    if (!Array.isArray(data.elements) || data.remark) throw new Error("Dữ liệu bản đồ chưa đầy đủ.");
-    const elements = data.elements.slice(0, 2400).map(normalize).filter(Boolean);
+    const query = overpassQuery(tile.center);
+    const providers = [
+      ["https://overpass-api.de/api/interpreter", 6500],
+      ["https://overpass.private.coffee/api/interpreter", 7500]
+    ];
+    let data;
+    for (const [endpoint, timeout] of providers) {
+      const hostname = new URL(endpoint).hostname;
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "User-Agent": "MPV7-Dashboard (+https://mpv7.th.io.vn)"
+          },
+          body: new URLSearchParams({ data: query }),
+          signal: AbortSignal.timeout(timeout)
+        });
+        if (!response.ok) {
+          console.warn("Road data upstream:", hostname, response.status);
+          continue;
+        }
+        const result = await response.json();
+        if (!Array.isArray(result.elements) || result.remark || result.elements.length > 2400) {
+          console.warn("Road data upstream:", hostname, "incomplete or oversized response");
+          continue;
+        }
+        data = result;
+        break;
+      } catch (error) {
+        console.warn("Road data upstream:", hostname, error.name, error.cause?.code || "");
+      }
+    }
+    if (!data) throw new Error("OpenStreetMap hiện chưa trả dữ liệu.");
+    const elements = data.elements.map(normalize).filter(Boolean);
     const payload = { source: "OpenStreetMap", center: tile.center, fetchedAt: Date.now(),
       sourceUpdatedAt: data.osm3s?.timestamp_osm_base || null, elements };
     write.run(tile.key, payload.fetchedAt, JSON.stringify(payload));

@@ -1,6 +1,7 @@
 const area = document.getElementById("area");
 const temperature = document.getElementById("temperature");
 const weather = document.getElementById("weather");
+const weatherArt = document.getElementById("weather-art");
 const conditionsStatus = document.getElementById("conditions-status");
 const initialConditionsStatus = conditionsStatus.textContent.trim();
 let lastLookup;
@@ -52,7 +53,8 @@ window.addEventListener("gpsfix", async ({ detail: coords }) => {
   temperature.textContent = Number.isFinite(current?.temperature_2m) ? number.format(current.temperature_2m) + " °C" : "—";
   const code = current?.weather_code;
   weather.textContent = Number.isFinite(code) ? weatherText(code) : "—";
-  weather.dataset.icon = !Number.isFinite(code) ? "" : code === 0 ? "☼" : code <= 48 ? "☁︎" : code < 95 ? "☂︎" : "ϟ";
+  weatherArt.hidden = !Number.isFinite(code);
+  weatherArt.className = "art-icon art-" + (code === 0 ? "sun" : code <= 2 ? "partly" : code <= 48 ? "cloud" : code < 95 ? "rain" : "storm");
   area.textContent = location
     ? [...new Set([location.locality || location.city, location.principalSubdivision, location.countryName].filter(Boolean))].join(", ") || "—"
     : "—";
@@ -63,7 +65,7 @@ window.addEventListener("gpsstop", () => {
   lookup?.abort();
   lastLookup = undefined;
   for (const field of [temperature, weather, area]) field.textContent = "—";
-  weather.dataset.icon = "";
+  weatherArt.hidden = true;
   conditionsStatus.textContent = initialConditionsStatus;
 });
 
@@ -125,7 +127,8 @@ function applyAppearance() {
   const light = theme === "light" || (theme === "auto" && lightPreference.matches);
   Object.assign(document.documentElement.dataset, appearance, { theme: light ? "light" : "dark" });
   document.querySelector('meta[name="theme-color"]').content = light ? "#eaf3f7" : "#080f1b";
-  themeToggle.firstElementChild.textContent = light ? "☾" : "☼";
+  themeToggle.firstElementChild.classList.toggle("art-moon", light);
+  themeToggle.firstElementChild.classList.toggle("art-sun", !light);
   themeToggle.setAttribute("aria-label", light ? "Đổi sang giao diện đêm" : "Đổi sang giao diện ngày");
 }
 
@@ -166,6 +169,7 @@ lightPreference.addEventListener?.("change", applyAppearance);
 applyAppearance();
 
 const viewportShell = document.querySelector("main");
+const themeBackdrop = document.querySelector(".backdrop");
 const frameMode = document.getElementById("frame-mode");
 const framePreset = document.getElementById("frame-preset");
 const framePreview = document.getElementById("frame-preview");
@@ -221,6 +225,12 @@ function availableFrame(profile, mode) {
 function fitDashboard() {
   const mode = modeSwitch.getAttribute("aria-checked") === "true" ? "car" : "phone";
   const frame = availableFrame(safeFrames[mode], mode);
+  Object.assign(themeBackdrop.style, {
+    width: frame.width + "px", height: frame.height + "px",
+    left: (frame.viewportWidth - frame.width) / 2 + "px",
+    top: (frame.viewportHeight - frame.height) / 2 + "px",
+    right: "auto", bottom: "auto"
+  });
   viewportShell.style.width = frame.width + "px";
   viewportShell.dataset.frameLayout = frame.width < 688 ? "compact" : "wide";
   viewportShell.dataset.frameHeight = frame.height < 540 ? "short" : "normal";

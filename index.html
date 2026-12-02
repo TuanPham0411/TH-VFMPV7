@@ -102,13 +102,6 @@
     .secondary, input { color: var(--text); background: var(--raised); border-color: var(--edge); }
     .icon-button { display: grid; min-width: 44px; padding: 0; place-items: center; }
     .icon { display: inline-grid; width: 1.2em; height: 1.2em; flex: none; place-items: center; line-height: 1; font-weight: 750; }
-    .icon-play::before {
-      width: 0;
-      height: 0;
-      border-block: .33em solid transparent;
-      border-left: .52em solid currentColor;
-      content: "";
-    }
     .segmented {
       display: flex;
       min-width: 0;
@@ -184,16 +177,6 @@
     .speed small { color: var(--muted); font-size: 1.05rem; font-weight: 670; letter-spacing: 0; }
     .speed-controls { gap: .8rem; flex-wrap: wrap; margin-top: auto; padding-top: .8rem; }
     #tracking { min-width: 7rem; }
-    #tracking::before {
-      display: inline-block;
-      width: .8em;
-      height: .8em;
-      margin-right: .5em;
-      border: 1.5px solid currentColor;
-      border-radius: 50%;
-      background: radial-gradient(circle, currentColor 0 23%, transparent 28%);
-      content: "";
-    }
     #status { flex: 1 1 10rem; }
     .muted { color: var(--muted); font-size: .83rem; }
     #speed-source { max-width: 26rem; }
@@ -407,14 +390,6 @@
     .toolbar { gap: .45rem; margin-bottom: .55rem; flex-direction: row; align-items: center; }
     .tabs.segmented { padding: .15rem; gap: .16rem; }
     .tabs.segmented button { min-width: 44px; padding-inline: 0; font-size: 1.2rem; }
-    .youtube-icon {
-      display: inline-grid; place-items: center; width: 1.5rem; height: 1.05rem;
-      background: #d72336; border-radius: .31rem; flex: none;
-    }
-    .youtube-icon::after {
-      width: 0; height: 0; border-block: .26rem solid transparent;
-      border-left: .39rem solid #fff; content: "";
-    }
     button {
       transition: background-color .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease), transform .14s var(--ease);
     }
@@ -508,20 +483,6 @@
       .has-player:not(.media-tab) .player-tools { justify-content: center; }
       .has-player:not(.media-tab) #track-art { width: 34px; height: 34px; }
     }
-    .settings-icon { position: relative; width: 17px; height: 17px; }
-    .settings-icon::before, .settings-icon::after { position: absolute; content: ""; }
-    .settings-icon::before {
-      inset: 0; background: currentColor;
-      clip-path: polygon(39% 0,61% 0,65% 15%,75% 20%,88% 15%,100% 34%,88% 45%,88% 55%,100% 66%,88% 85%,75% 80%,65% 85%,61% 100%,39% 100%,35% 85%,25% 80%,12% 85%,0 66%,12% 55%,12% 45%,0 34%,12% 15%,25% 20%,35% 15%);
-    }
-    .settings-icon::after { inset: 35%; border-radius: 50%; background: var(--raised); }
-    #player-toggle::before {
-      width: 0; height: 0; border-block: .34rem solid transparent;
-      border-left: .53rem solid currentColor; content: "";
-    }
-    #player-toggle[data-playing="true"]::before {
-      width: .56rem; height: .68rem; border-block: 0; border-inline: .17rem solid currentColor;
-    }
     @media (min-width: 23.5rem) and (max-width: 42.9rem) {
       .has-player:not(.media-tab) .playback { grid-template-columns: 200px minmax(0, 1fr); }
       .has-player:not(.media-tab) .player-stage { grid-row: 1 / span 3; }
@@ -556,13 +517,6 @@
       border: 0; border-radius: 99px; background: var(--raised);
     }
     .mode-switch .mode-thumb { inset: .23rem auto .23rem .23rem; border: 0; border-radius: 99px; background: var(--surface); }
-    .device-phone, .device-car { position: relative; display: block; justify-self: center; width: 1.05rem; color: var(--muted); }
-    .device-phone { width: .62rem; height: 1rem; border: 1.5px solid currentColor; border-radius: .18rem; }
-    .device-car { height: .48rem; border: 1.5px solid currentColor; border-radius: .18rem; margin-top: .25rem; }
-    .device-car::before { position: absolute; left: .13rem; right: .13rem; top: -.32rem; height: .3rem; border: 1.5px solid currentColor; border-bottom: 0; border-radius: .2rem .2rem 0 0; content: ""; }
-    .device-car::after { position: absolute; left: .04rem; bottom: -.22rem; width: .2rem; height: .2rem; border-radius: 50%; background: currentColor; box-shadow: .58rem 0 currentColor; content: ""; }
-    .mode-switch[aria-checked="false"] .device-phone,
-    .mode-switch[aria-checked="true"] .device-car { color: var(--accent); }
     .topbar { gap: .4rem; }
     .top-actions { gap: .12rem; }
     .toolbar { justify-content: space-between; margin-bottom: .5rem; }
@@ -575,7 +529,6 @@
       flex-direction: column; gap: .7rem; color: #bacbdf;
       background: radial-gradient(ellipse at 50% 20%, #263449 0, #0a1321 67%);
     }
-    .media-tab .player-placeholder .youtube-icon { width: 2.9rem; height: 2rem; border-radius: .58rem; }
     .media-tab #media { border: 0; background: var(--panel-fill); padding: .7rem .8rem; box-shadow: none; }
     .media-tab #media > * + * { margin-top: .4rem; }
     .library-toolbar { gap: .45rem; }
@@ -654,6 +607,76 @@
       overflow: visible; max-height: none;
     }
     #ui-settings[open], #editor[open] { max-width: var(--dialog-width, 32rem); max-height: none; }
+    .art-icon {
+      --atlas: url("/assets/controls-3d.webp");
+      --tile-x: 0;
+      --tile-y: 0;
+      display: inline-block;
+      flex: none;
+      width: var(--art-size, 34px);
+      height: var(--art-size, 34px);
+      background: var(--atlas) calc(var(--tile-x) * 100% / 3) calc(var(--tile-y) * 100% / 3) / 400% 400% no-repeat;
+      vertical-align: middle;
+    }
+    .tabs button, .top-actions .icon-button, .library-toolbar button:not(#new-track),
+    .queue-nav button, .player-tools button, #playlist li button:not(:first-child),
+    #search-form > button, #road-map-toggle {
+      display: inline-grid; min-width: 44px; min-height: 44px; place-items: center; padding: 0;
+    }
+    .mode-switch .art-icon { --art-size: 36px; opacity: .55; justify-self: center; }
+    .mode-switch[aria-checked="false"] .art-phone, .mode-switch[aria-checked="true"] .art-car { opacity: 1; }
+    .panel-title .art-icon, #map .art-icon { --art-size: 30px; }
+    .panel-title { gap: .28rem; }
+    .player-placeholder .art-icon { --art-size: 72px; }
+    #weather-art { --art-size: 38px; align-self: center; }
+    #weather::before { content: none; }
+    .road-sign { display: inline-flex; align-items: center; gap: .15rem; padding: 0 .35rem 0 .12rem; }
+    .road-sign .art-icon { --art-size: 32px; }
+    #player-toggle::before { content: none; }
+    #tracking::before {
+      display: inline-block; width: 28px; height: 28px; content: "";
+      margin-right: .25rem; vertical-align: middle;
+      background: url("/assets/controls-3d.webp") 0 0 / 400% 400% no-repeat;
+    }
+    .limit-sign { position: relative; isolation: isolate; border: 0; background: transparent; }
+    .limit-sign::before {
+      position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+      z-index: -1; width: 5.8rem; height: 5.8rem;
+      background: url("/assets/road-3d.webp") 100% 100% / 400% 400% no-repeat; content: "";
+    }
+    .backdrop { overflow: hidden; }
+    .art-gps { --tile-x: 0; --tile-y: 0; }
+    .art-youtube { --tile-x: 1; --tile-y: 0; }
+    .art-phone { --tile-x: 2; --tile-y: 0; }
+    .art-car { --tile-x: 3; --tile-y: 0; }
+    .art-sun { --tile-x: 0; --tile-y: 1; }
+    .art-moon { --tile-x: 1; --tile-y: 1; }
+    .art-settings { --tile-x: 2; --tile-y: 1; }
+    .art-map { --tile-x: 3; --tile-y: 1; }
+    .art-play { --tile-x: 0; --tile-y: 2; }
+    .art-pause { --tile-x: 1; --tile-y: 2; }
+    .art-previous { --tile-x: 2; --tile-y: 2; }
+    .art-next { --tile-x: 3; --tile-y: 2; }
+    .art-fullscreen { --tile-x: 0; --tile-y: 3; }
+    .art-rotate { --tile-x: 1; --tile-y: 3; }
+    .art-close { --tile-x: 2; --tile-y: 3; }
+    .art-search { --tile-x: 3; --tile-y: 3; }
+    .art-signal { --atlas: url("/assets/road-3d.webp"); --tile-x: 0; --tile-y: 0; }
+    .art-crosswalk { --atlas: url("/assets/road-3d.webp"); --tile-x: 1; --tile-y: 0; }
+    .art-stop { --atlas: url("/assets/road-3d.webp"); --tile-x: 2; --tile-y: 0; }
+    .art-yield { --atlas: url("/assets/road-3d.webp"); --tile-x: 3; --tile-y: 0; }
+    .art-hump { --atlas: url("/assets/road-3d.webp"); --tile-x: 0; --tile-y: 1; }
+    .art-works { --atlas: url("/assets/road-3d.webp"); --tile-x: 1; --tile-y: 1; }
+    .art-rail { --atlas: url("/assets/road-3d.webp"); --tile-x: 2; --tile-y: 1; }
+    .art-roundabout { --atlas: url("/assets/road-3d.webp"); --tile-x: 3; --tile-y: 1; }
+    .art-partly { --atlas: url("/assets/road-3d.webp"); --tile-x: 0; --tile-y: 2; }
+    .art-cloud { --atlas: url("/assets/road-3d.webp"); --tile-x: 1; --tile-y: 2; }
+    .art-rain { --atlas: url("/assets/road-3d.webp"); --tile-x: 2; --tile-y: 2; }
+    .art-storm { --atlas: url("/assets/road-3d.webp"); --tile-x: 3; --tile-y: 2; }
+    .art-plus { --atlas: url("/assets/road-3d.webp"); --tile-x: 0; --tile-y: 3; }
+    .art-edit { --atlas: url("/assets/road-3d.webp"); --tile-x: 1; --tile-y: 3; }
+    .art-trash { --atlas: url("/assets/road-3d.webp"); --tile-x: 2; --tile-y: 3; }
+    .art-limit { --atlas: url("/assets/road-3d.webp"); --tile-x: 3; --tile-y: 3; }
   </style>
 </head>
 <body>
@@ -665,27 +688,27 @@
         <h1>MPV7</h1>
       </div>
       <div class="top-actions">
-        <button id="theme-toggle" type="button" class="icon-button flat-control" aria-label="Đổi sang giao diện ngày" title="Ngày / Đêm"><span aria-hidden="true">☼</span></button>
+        <button id="theme-toggle" type="button" class="icon-button flat-control" aria-label="Đổi sang giao diện ngày" title="Ngày / Đêm"><span class="art-icon art-sun" aria-hidden="true"></span></button>
         <button type="button" id="settings-button" class="secondary icon-button" aria-label="Cài đặt giao diện" title="Cài đặt giao diện">
-          <span class="settings-icon" aria-hidden="true"></span>
+          <span class="art-icon art-settings" aria-hidden="true"></span>
         </button>
         <button type="button" id="account-button" class="secondary" aria-controls="media">Đăng nhập Google</button>
       </div>
     </header>
     <div class="toolbar">
       <nav class="tabs segmented" aria-label="Nội dung">
-        <button type="button" id="dashboard-tab" aria-label="Bảng GPS" title="Bảng GPS" aria-controls="dashboard-view" aria-current="true"><span class="icon" aria-hidden="true">⌖</span></button>
-        <button type="button" id="youtube-tab" aria-label="YouTube &amp; playlist" title="YouTube &amp; playlist" aria-controls="media"><span class="youtube-icon" aria-hidden="true"></span></button>
+        <button type="button" id="dashboard-tab" aria-label="Bảng GPS" title="Bảng GPS" aria-controls="dashboard-view" aria-current="true"><span class="art-icon art-gps" aria-hidden="true"></span></button>
+        <button type="button" id="youtube-tab" aria-label="YouTube &amp; playlist" title="YouTube &amp; playlist" aria-controls="media"><span class="art-icon art-youtube" aria-hidden="true"></span></button>
       </nav>
       <button type="button" id="mode-switch" class="mode-switch secondary" role="switch" aria-label="Chế độ màn hình xe" aria-checked="false">
         <span class="mode-thumb" aria-hidden="true"></span>
-        <span class="device-phone" aria-hidden="true"></span><span class="device-car" aria-hidden="true"></span>
+        <span class="art-icon art-phone" aria-hidden="true"></span><span class="art-icon art-car" aria-hidden="true"></span>
       </button>
     </div>
     <div class="content">
       <div class="dashboard dashboard-view" id="dashboard-view">
         <section class="panel speed-panel" aria-labelledby="speed-label">
-          <h2 class="panel-title" id="speed-label"><span class="icon" aria-hidden="true">◴</span>Tốc độ GPS</h2>
+          <h2 class="panel-title" id="speed-label"><span class="art-icon art-gps" aria-hidden="true"></span>Tốc độ GPS</h2>
           <div class="speed-row">
             <div class="speed"><span id="speed">—</span> <small>km/h</small></div>
             <div class="road-limit" aria-label="Giới hạn tốc độ theo bản đồ">
@@ -704,12 +727,12 @@
           <div class="panel-heading">
             <h2 class="panel-title" id="conditions-label">Khu vực</h2>
             <button id="road-map-toggle" class="icon-button flat-control" type="button" aria-label="Hiện bản đồ đường bộ"
-                    aria-controls="road-map-view" aria-pressed="false" title="Bản đồ đường bộ">⌖</button>
+                    aria-controls="road-map-view" aria-pressed="false" title="Bản đồ đường bộ"><span class="art-icon art-map" aria-hidden="true"></span></button>
           </div>
           <div class="weather-view" id="weather-view">
           <div class="weather-summary">
             <p id="area">—</p>
-            <div class="metrics"><span id="temperature">—</span><span id="weather">—</span></div>
+            <div class="metrics"><span id="weather-art" class="art-icon" aria-hidden="true" hidden></span><span id="temperature">—</span><span id="weather">—</span></div>
           </div>
           <p id="conditions-status" class="muted" role="status">Thời tiết theo GPS.</p>
           <dl>
@@ -718,7 +741,7 @@
             <div class="metric"><dt>Hướng di chuyển</dt><dd id="heading">—</dd></div>
             <div class="metric"><dt>Cập nhật lúc</dt><dd id="updated">—</dd></div>
           </dl>
-          <a id="map" target="_blank" rel="noopener noreferrer" hidden>⌖ Bản đồ</a>
+          <a id="map" target="_blank" rel="noopener noreferrer" hidden><span class="art-icon art-map" aria-hidden="true"></span>Bản đồ</a>
           </div>
           <div id="road-map-view" hidden>
             <canvas id="road-map" width="420" height="160" aria-label="Sơ đồ đường và cảnh báo gần vị trí GPS"></canvas>
@@ -741,30 +764,30 @@
         <div id="library" hidden>
           <div class="library-toolbar">
             <select id="playlist-select" aria-label="Chọn playlist"></select>
-            <button id="new-playlist" class="secondary" type="button" aria-label="Tạo playlist">＋</button>
-            <button id="edit-playlist" class="secondary" type="button" aria-label="Đổi tên playlist">✎</button>
-            <button id="delete-playlist" class="secondary" type="button" aria-label="Xóa playlist">×</button>
+            <button id="new-playlist" class="secondary" type="button" aria-label="Tạo playlist"><span class="art-icon art-plus" aria-hidden="true"></span></button>
+            <button id="edit-playlist" class="secondary" type="button" aria-label="Đổi tên playlist"><span class="art-icon art-edit" aria-hidden="true"></span></button>
+            <button id="delete-playlist" class="secondary" type="button" aria-label="Xóa playlist"><span class="art-icon art-trash" aria-hidden="true"></span></button>
             <button id="new-track" type="button">Thêm link</button>
           </div>
           <form id="search-form">
             <input id="search-query" role="combobox" aria-label="Tìm video YouTube" aria-autocomplete="list"
                    aria-controls="search-suggestions" aria-expanded="false" placeholder="Tìm trên YouTube…" maxlength="100" autocomplete="off" required>
             <div id="search-suggestions" role="listbox" aria-label="Kết quả YouTube" hidden></div>
-            <button type="submit">Tìm</button>
+            <button class="icon-button" type="submit" aria-label="Tìm YouTube" title="Tìm YouTube"><span class="art-icon art-search" aria-hidden="true"></span></button>
           </form>
           <ol id="playlist" aria-label="Nội dung danh sách"></ol>
           <div class="queue-nav" id="queue-nav" hidden>
-            <button id="previous-track" class="secondary" type="button" aria-label="Mục trước">‹</button>
+            <button id="previous-track" class="secondary" type="button" aria-label="Mục trước"><span class="art-icon art-previous" aria-hidden="true"></span></button>
             <span id="queue-count" class="muted"></span>
             <button id="back-to-playlist" class="secondary" type="button" hidden>Playlist</button>
-            <button id="next-track" class="secondary" type="button" aria-label="Mục sau">›</button>
+            <button id="next-track" class="secondary" type="button" aria-label="Mục sau"><span class="art-icon art-next" aria-hidden="true"></span></button>
           </div>
         </div>
         <p id="playlist-status" class="muted" role="status">Đăng nhập để mở playlist.</p>
       </section>
       <section class="panel playback" aria-label="Trình phát YouTube">
         <div class="player-stage" id="player-stage">
-          <div class="player-placeholder"><span class="youtube-icon" aria-hidden="true"></span> Chọn bài từ thư viện</div>
+          <div class="player-placeholder"><span class="art-icon art-youtube" aria-hidden="true"></span> Chọn bài từ thư viện</div>
           <div id="player"></div>
         </div>
         <div class="track-widget" id="track-widget" hidden>
@@ -773,13 +796,13 @@
           <span class="music-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </div>
         <div class="player-tools abridged">
-          <button id="player-prev" class="secondary icon-button" type="button" aria-label="Bài trước" title="Bài trước" hidden>«</button>
-          <button id="player-toggle" class="icon-button" type="button" aria-label="Phát hoặc tạm dừng" title="Phát hoặc tạm dừng" hidden></button>
-          <button id="player-next" class="secondary icon-button" type="button" aria-label="Bài tiếp theo" title="Bài tiếp theo" hidden>»</button>
-          <button id="background-play" class="secondary icon-button" type="button" aria-label="Về bảng GPS" title="Về bảng GPS" hidden>⌖</button>
-          <button id="rotate-player" class="secondary icon-button" type="button" aria-label="Đổi khung dọc hoặc ngang" title="Đổi khung dọc hoặc ngang" hidden>↻</button>
-          <button id="fullscreen-player" class="secondary icon-button" type="button" aria-label="Toàn màn hình phát" title="Toàn màn hình phát" hidden>⛶</button>
-          <button id="stop-video" class="secondary icon-button" type="button" aria-label="Đóng trình phát" title="Đóng trình phát" hidden>×</button>
+          <button id="player-prev" class="secondary icon-button" type="button" aria-label="Bài trước" title="Bài trước" hidden><span class="art-icon art-previous" aria-hidden="true"></span></button>
+          <button id="player-toggle" class="icon-button" type="button" aria-label="Phát hoặc tạm dừng" title="Phát hoặc tạm dừng" hidden><span class="art-icon art-play" aria-hidden="true"></span></button>
+          <button id="player-next" class="secondary icon-button" type="button" aria-label="Bài tiếp theo" title="Bài tiếp theo" hidden><span class="art-icon art-next" aria-hidden="true"></span></button>
+          <button id="background-play" class="secondary icon-button" type="button" aria-label="Về bảng GPS" title="Về bảng GPS" hidden><span class="art-icon art-gps" aria-hidden="true"></span></button>
+          <button id="rotate-player" class="secondary icon-button" type="button" aria-label="Đổi khung dọc hoặc ngang" title="Đổi khung dọc hoặc ngang" hidden><span class="art-icon art-rotate" aria-hidden="true"></span></button>
+          <button id="fullscreen-player" class="secondary icon-button" type="button" aria-label="Toàn màn hình phát" title="Toàn màn hình phát" hidden><span class="art-icon art-fullscreen" aria-hidden="true"></span></button>
+          <button id="stop-video" class="secondary icon-button" type="button" aria-label="Đóng trình phát" title="Đóng trình phát" hidden><span class="art-icon art-close" aria-hidden="true"></span></button>
         </div>
         <p id="player-status" class="muted" role="status" hidden></p>
         <a id="open-youtube-track" class="muted" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>Mở trong YouTube</a>

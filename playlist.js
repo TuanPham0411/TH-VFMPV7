@@ -68,7 +68,8 @@ let suggestionItems = [];
 
 function setPlaying(isPlaying) {
   document.body.classList.toggle("is-playing", isPlaying);
-  playerToggle.dataset.playing = String(isPlaying);
+  playerToggle.firstElementChild.classList.toggle("art-pause", isPlaying);
+  playerToggle.firstElementChild.classList.toggle("art-play", !isPlaying);
   playerToggle.setAttribute("aria-label", isPlaying ? "Tạm dừng" : "Phát");
   playerToggle.title = isPlaying ? "Tạm dừng" : "Phát";
 }
@@ -113,7 +114,8 @@ function expandPlayer(expanded) {
   document.body.classList.toggle("player-expanded", expanded);
   fullscreenPlayer.setAttribute("aria-label", expanded ? "Thoát toàn màn hình" : "Toàn màn hình phát");
   fullscreenPlayer.title = fullscreenPlayer.getAttribute("aria-label");
-  fullscreenPlayer.textContent = expanded ? "×" : "⛶";
+  fullscreenPlayer.firstElementChild.classList.toggle("art-close", expanded);
+  fullscreenPlayer.firstElementChild.classList.toggle("art-fullscreen", !expanded);
 }
 
 function loadYouTubeSdk() {
@@ -312,7 +314,15 @@ function makeButton(label, description, action) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "secondary";
-  button.textContent = label;
+  const actionArt = { "✎": "edit", "×": "trash" }[label];
+  if (actionArt) {
+    const icon = document.createElement("span");
+    icon.className = "art-icon art-" + actionArt;
+    icon.setAttribute("aria-hidden", "true");
+    button.append(icon);
+  } else {
+    button.textContent = label;
+  }
   button.title = description;
   button.setAttribute("aria-label", description);
   button.addEventListener("click", action);

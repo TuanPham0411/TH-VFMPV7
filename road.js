@@ -10,24 +10,24 @@ const roadDetails = document.getElementById("road-details");
 const roadUpdated = document.getElementById("road-updated");
 const speedPanel = document.querySelector(".speed-panel");
 const hazards = {
-  crossing: ["⤫", "Điểm sang đường"],
-  traffic_signals: ["⋮", "Đèn giao thông"],
-  stop: ["⛔", "Điểm dừng"],
-  give_way: ["▽", "Nhường đường"],
-  children: ["!", "Trẻ em"],
-  school_zone: ["!", "Khu vực trường học"],
-  curve: ["↱", "Đường cong"],
-  roadworks: ["⚒", "Công trường"],
-  bump: ["∩", "Gờ giảm tốc"],
-  hump: ["∩", "Gờ giảm tốc"],
-  table: ["∩", "Gờ giảm tốc"],
-  mini_roundabout: ["⟳", "Vòng xuyến"],
-  roundabout: ["⟳", "Vòng xuyến"],
-  level_crossing: ["⋈", "Giao cắt đường sắt"],
-  gate: ["⊣", "Cổng chắn"],
-  lift_gate: ["⊣", "Rào chắn"],
-  toll_booth: ["¤", "Trạm thu phí"],
-  construction: ["⚒", "Đường đang thi công"]
+  crossing: ["crosswalk", "Điểm sang đường"],
+  traffic_signals: ["signal", "Đèn giao thông"],
+  stop: ["stop", "Điểm dừng"],
+  give_way: ["yield", "Nhường đường"],
+  children: ["yield", "Trẻ em"],
+  school_zone: ["yield", "Khu vực trường học"],
+  curve: ["yield", "Đường cong"],
+  roadworks: ["works", "Công trường"],
+  bump: ["hump", "Gờ giảm tốc"],
+  hump: ["hump", "Gờ giảm tốc"],
+  table: ["hump", "Gờ giảm tốc"],
+  mini_roundabout: ["roundabout", "Vòng xuyến"],
+  roundabout: ["roundabout", "Vòng xuyến"],
+  level_crossing: ["rail", "Giao cắt đường sắt"],
+  gate: ["yield", "Cổng chắn"],
+  lift_gate: ["yield", "Rào chắn"],
+  toll_booth: ["map", "Trạm thu phí"],
+  construction: ["works", "Đường đang thi công"]
 };
 let roadData = null;
 let roadRequest;
@@ -99,7 +99,10 @@ function renderRoad(fix) {
     chip.className = "road-sign";
     chip.title = icon[1] + " gần vị trí hiện tại";
     chip.setAttribute("aria-label", chip.title + ", " + Math.ceil(distance / 10) * 10 + " mét");
-    chip.textContent = icon[0] + " " + Math.ceil(distance / 10) * 10 + " m";
+    const art = document.createElement("span");
+    art.className = "art-icon art-" + icon[0];
+    art.setAttribute("aria-hidden", "true");
+    chip.append(art, document.createTextNode(Math.ceil(distance / 10) * 10 + " m"));
     roadSigns.append(chip);
   }
 }
@@ -110,7 +113,7 @@ function roadAlert(tags) {
     hazards[tags.traffic_sign] || hazards[tags.junction] || hazards[tags.barrier];
   if (named) return named;
   const code = tags.traffic_sign?.split(";")[0].trim();
-  return code ? ["!", "Biển " + code] : null;
+  return code ? ["yield", "Biển " + code] : null;
 }
 
 function nearbyAlerts(data, fix) {
@@ -199,7 +202,7 @@ window.addEventListener("gpsfix", async ({ detail: fix }) => {
   roadAttempt = time;
   const request = new AbortController();
   roadRequest = request;
-  const timeout = setTimeout(() => request.abort(), 11000);
+  const timeout = setTimeout(() => request.abort(), 17500);
   const query = new URLSearchParams({ lat: fix.latitude.toFixed(3), lon: fix.longitude.toFixed(3) });
   try {
     const result = await fetch("/api/roads?" + query, { signal: request.signal });
