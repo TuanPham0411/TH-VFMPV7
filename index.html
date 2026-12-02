@@ -532,6 +532,128 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
     }
+    main { position: absolute; margin: 0; max-width: none; transform-origin: top left; }
+    .car-mode main { max-width: none; }
+    .player-expanded main { position: static; width: 100% !important; }
+    .flat-control, .top-actions > button, .tabs.segmented, .tabs.segmented button {
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+    .top-actions > button:hover, .flat-control:hover, .tabs.segmented button:hover { background: var(--raised); }
+    .top-actions .icon-button { color: var(--text); }
+    .top-actions #account-button { color: var(--text); }
+    .toolbar { justify-content: center; }
+    .tabs.segmented { gap: .28rem; padding: 0; }
+    .tabs.segmented button { position: relative; }
+    .tabs.segmented button[aria-current] { color: var(--accent); background: var(--raised); }
+    .tabs.segmented button[aria-current]::after {
+      position: absolute; bottom: .23rem; width: .8rem; height: 2px;
+      border-radius: 2px; background: var(--accent); content: "";
+    }
+    .mode-switch {
+      min-width: 5.4rem; min-height: 44px; justify-self: end; padding-inline: .45rem;
+      border: 0; border-radius: 99px; background: var(--raised);
+    }
+    .mode-switch .mode-thumb { inset: .23rem auto .23rem .23rem; border: 0; border-radius: 99px; background: var(--surface); }
+    .device-phone, .device-car { position: relative; display: block; justify-self: center; width: 1.05rem; color: var(--muted); }
+    .device-phone { width: .62rem; height: 1rem; border: 1.5px solid currentColor; border-radius: .18rem; }
+    .device-car { height: .48rem; border: 1.5px solid currentColor; border-radius: .18rem; margin-top: .25rem; }
+    .device-car::before { position: absolute; left: .13rem; right: .13rem; top: -.32rem; height: .3rem; border: 1.5px solid currentColor; border-bottom: 0; border-radius: .2rem .2rem 0 0; content: ""; }
+    .device-car::after { position: absolute; left: .04rem; bottom: -.22rem; width: .2rem; height: .2rem; border-radius: 50%; background: currentColor; box-shadow: .58rem 0 currentColor; content: ""; }
+    .mode-switch[aria-checked="false"] .device-phone,
+    .mode-switch[aria-checked="true"] .device-car { color: var(--accent); }
+    .topbar { gap: .4rem; }
+    .top-actions { gap: .12rem; }
+    .toolbar { justify-content: space-between; margin-bottom: .5rem; }
+    .top-actions #theme-toggle { font-size: 1.35rem; }
+    .media-tab .playback {
+      padding: 0; border: 0; border-radius: 1rem; box-shadow: none; background: transparent; gap: .45rem;
+    }
+    .media-tab .player-stage { border-radius: 1rem; overflow: hidden; background: #070e18; }
+    .media-tab .player-placeholder {
+      flex-direction: column; gap: .7rem; color: #bacbdf;
+      background: radial-gradient(ellipse at 50% 20%, #263449 0, #0a1321 67%);
+    }
+    .media-tab .player-placeholder .youtube-icon { width: 2.9rem; height: 2rem; border-radius: .58rem; }
+    .media-tab #media { border: 0; background: var(--panel-fill); padding: .7rem .8rem; box-shadow: none; }
+    .media-tab #media > * + * { margin-top: .4rem; }
+    .library-toolbar { gap: .45rem; }
+    .library-toolbar select, #search-form input { border-color: transparent; }
+    .library-toolbar button.secondary, .queue-nav button, #playlist li button:not(:first-child), .player-tools .secondary {
+      border: 0; background: transparent;
+    }
+    .library-toolbar button:hover, .queue-nav button:hover, #playlist li button:hover, .player-tools button:hover { background: var(--raised); }
+    .queue-nav { border-top: 1px solid var(--edge); padding-top: .12rem; }
+    .media-tab #playlist li button:first-child { border: 0; background: var(--raised); }
+    .media-tab #player iframe, .media-tab .player-placeholder { height: clamp(200px, 37dvh, 342px); }
+    body:not(.media-tab) .playback {
+      grid-template-columns: minmax(0, 1fr); gap: .45rem; align-items: center; padding: .5rem;
+      border: 0; box-shadow: none;
+    }
+    body:not(.media-tab) .playback .player-stage { display: none; }
+    body:not(.media-tab) .playback .track-widget { grid-column: auto; border: 0; background: transparent; }
+    body:not(.media-tab) .playback .player-tools { grid-column: auto; justify-content: start; }
+    body:not(.media-tab) #open-youtube-track { padding-inline: .3rem; }
+    .media-tab #open-youtube-track { display: none; }
+    .panel-heading, .settings-heading, .settings-tabs, .map-source {
+      display: flex; justify-content: space-between; align-items: center; gap: .4rem;
+    }
+    .weather-view { display: grid; gap: .45rem; }
+    #road-map {
+      display: block; width: 100%; min-width: 0; height: auto; border-radius: .65rem; background: var(--raised);
+    }
+    .road-name { margin-top: .3rem; font-size: .88rem; font-weight: 700; }
+    #road-details { font-size: .76rem; }
+    .map-source { margin-top: .28rem; }
+    .map-source a { font-size: .67rem; }
+    .settings-heading button { justify-self: end; }
+    .settings-tabs { justify-content: start; border-bottom: 1px solid var(--edge); }
+    .settings-tabs button { color: var(--muted); padding-inline: .55rem; }
+    .settings-tabs button[aria-pressed="true"] { color: var(--accent); }
+    #ui-settings { max-width: min(32rem, calc(100% - 1.2rem)); max-height: calc(100dvh - 1rem); }
+    #frame-fields input { min-height: 44px; margin: 0; }
+    #frame-preview { align-self: center; font-variant-numeric: tabular-nums; }
+    #reset-frame { justify-self: end; color: var(--accent); }
+    @media (min-width: 43rem) {
+      .topbar { margin-bottom: .35rem; }
+      .toolbar { margin-bottom: .45rem; }
+      .car-mode.has-player:not(.media-tab) .content,
+      .has-player:not(.media-tab) .content { grid-template-columns: minmax(0, 1fr); }
+      .has-player:not(.media-tab) .playback {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+      }
+      .has-player:not(.media-tab) .playback > * { grid-column: auto; }
+      .media-tab.has-player .player-stage { grid-row: 1 / span 3; }
+    }
+    @media (max-height: 540px) {
+      main { padding-block: .3rem; }
+      .media-tab #player iframe, .media-tab .player-placeholder { height: 200px; }
+      #settings-form { gap: .35rem; }
+      #ui-settings { padding: .5rem; }
+      .settings-fields { gap: .25rem .4rem; }
+    }
+    @media (max-width: 26rem) {
+      .top-actions #account-button { font-size: .77rem; padding-inline: .38rem; }
+      .brand { gap: .4rem; }
+      .brand-mark { width: 2.25rem; height: 2.25rem; }
+    }
+    main[data-frame-layout="compact"] .dashboard { grid-template-columns: minmax(0, 1fr); }
+    main[data-frame-layout="compact"] .content { grid-template-columns: minmax(0,1fr); }
+    .media-tab main[data-frame-layout="compact"] .playback { grid-template-columns: minmax(0,1fr); }
+    .media-tab main[data-frame-layout="compact"] .playback > * { grid-column: 1; grid-row: auto; }
+    main[data-frame-layout="compact"] .road-limit { font-size: .75rem; }
+    main[data-frame-layout="compact"] .top-actions #account-button { font-size: .78rem; padding-inline: .35rem; }
+    main[data-frame-layout="compact"] .brand-mark { width: 2.3rem; height: 2.3rem; }
+    main[data-frame-height="short"] { padding-block: .3rem; }
+    .media-tab main[data-frame-height="short"] #player iframe,
+    .media-tab main[data-frame-height="short"] .player-placeholder { height: 200px; }
+    dialog[open] {
+      position: fixed; inset: auto; margin: 0;
+      transform: translate(-50%, -50%) scale(var(--dialog-fit, 1));
+      overflow: visible; max-height: none;
+    }
+    #ui-settings[open], #editor[open] { max-width: var(--dialog-width, 32rem); max-height: none; }
   </style>
 </head>
 <body>
@@ -543,6 +665,7 @@
         <h1>MPV7</h1>
       </div>
       <div class="top-actions">
+        <button id="theme-toggle" type="button" class="icon-button flat-control" aria-label="Đổi sang giao diện ngày" title="Ngày / Đêm"><span aria-hidden="true">☼</span></button>
         <button type="button" id="settings-button" class="secondary icon-button" aria-label="Cài đặt giao diện" title="Cài đặt giao diện">
           <span class="settings-icon" aria-hidden="true"></span>
         </button>
@@ -556,7 +679,7 @@
       </nav>
       <button type="button" id="mode-switch" class="mode-switch secondary" role="switch" aria-label="Chế độ màn hình xe" aria-checked="false">
         <span class="mode-thumb" aria-hidden="true"></span>
-        <span aria-hidden="true">Điện thoại</span><span aria-hidden="true">Xe</span>
+        <span class="device-phone" aria-hidden="true"></span><span class="device-car" aria-hidden="true"></span>
       </button>
     </div>
     <div class="content">
@@ -578,7 +701,12 @@
           </div>
         </section>
         <section class="panel conditions-panel" aria-labelledby="conditions-label">
-          <h2 class="panel-title" id="conditions-label"><span class="icon" aria-hidden="true">☁︎</span>Khu vực và thời tiết</h2>
+          <div class="panel-heading">
+            <h2 class="panel-title" id="conditions-label">Khu vực</h2>
+            <button id="road-map-toggle" class="icon-button flat-control" type="button" aria-label="Hiện bản đồ đường bộ"
+                    aria-controls="road-map-view" aria-pressed="false" title="Bản đồ đường bộ">⌖</button>
+          </div>
+          <div class="weather-view" id="weather-view">
           <div class="weather-summary">
             <p id="area">—</p>
             <div class="metrics"><span id="temperature">—</span><span id="weather">—</span></div>
@@ -591,6 +719,15 @@
             <div class="metric"><dt>Cập nhật lúc</dt><dd id="updated">—</dd></div>
           </dl>
           <a id="map" target="_blank" rel="noopener noreferrer" hidden>⌖ Bản đồ</a>
+          </div>
+          <div id="road-map-view" hidden>
+            <canvas id="road-map" width="420" height="160" aria-label="Sơ đồ đường và cảnh báo gần vị trí GPS"></canvas>
+            <p id="road-name" class="road-name">Chờ GPS</p>
+            <p id="road-details" class="muted" role="status"></p>
+            <div class="map-source"><span id="road-updated" class="muted"></span>
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
+            </div>
+          </div>
         </section>
       </div>
       <section class="panel" id="media" aria-label="YouTube và danh sách phát" hidden>
@@ -627,7 +764,7 @@
       </section>
       <section class="panel playback" aria-label="Trình phát YouTube">
         <div class="player-stage" id="player-stage">
-          <div class="player-placeholder"><span class="youtube-icon" aria-hidden="true"></span> Chọn video để phát</div>
+          <div class="player-placeholder"><span class="youtube-icon" aria-hidden="true"></span> Chọn bài từ thư viện</div>
           <div id="player"></div>
         </div>
         <div class="track-widget" id="track-widget" hidden>
@@ -639,19 +776,24 @@
           <button id="player-prev" class="secondary icon-button" type="button" aria-label="Bài trước" title="Bài trước" hidden>«</button>
           <button id="player-toggle" class="icon-button" type="button" aria-label="Phát hoặc tạm dừng" title="Phát hoặc tạm dừng" hidden></button>
           <button id="player-next" class="secondary icon-button" type="button" aria-label="Bài tiếp theo" title="Bài tiếp theo" hidden>»</button>
-          <button id="background-play" class="secondary icon-button" type="button" aria-label="Phát khi xem GPS" title="Phát khi xem GPS" hidden>⌖</button>
+          <button id="background-play" class="secondary icon-button" type="button" aria-label="Về bảng GPS" title="Về bảng GPS" hidden>⌖</button>
           <button id="rotate-player" class="secondary icon-button" type="button" aria-label="Đổi khung dọc hoặc ngang" title="Đổi khung dọc hoặc ngang" hidden>↻</button>
           <button id="fullscreen-player" class="secondary icon-button" type="button" aria-label="Toàn màn hình phát" title="Toàn màn hình phát" hidden>⛶</button>
           <button id="stop-video" class="secondary icon-button" type="button" aria-label="Đóng trình phát" title="Đóng trình phát" hidden>×</button>
         </div>
         <p id="player-status" class="muted" role="status" hidden></p>
+        <a id="open-youtube-track" class="muted" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>Mở trong YouTube</a>
       </section>
     </div>
   </main>
   <dialog id="ui-settings" class="panel" aria-labelledby="settings-title">
     <form method="dialog" id="settings-form">
-      <h2 id="settings-title">Giao diện</h2>
-      <div class="settings-fields">
+      <div class="settings-heading"><h2 id="settings-title">Cài đặt</h2><button type="submit">Xong</button></div>
+      <div class="settings-tabs" role="group" aria-label="Nhóm cài đặt">
+        <button id="settings-appearance-tab" type="button" class="flat-control" aria-pressed="true">Giao diện</button>
+        <button id="settings-frame-tab" type="button" class="flat-control" aria-pressed="false">Khung hiển thị</button>
+      </div>
+      <div class="settings-fields" id="appearance-fields">
         <label>Chủ đề<select id="setting-theme">
           <option value="dark">Đường đêm</option><option value="light">Sương sớm</option><option value="auto">Theo thiết bị</option>
         </select></label>
@@ -668,7 +810,16 @@
           <option value="glass">Kính mờ</option><option value="solid">Phẳng</option><option value="contrast">Tương phản cao</option>
         </select></label>
       </div>
-      <button type="submit">Xong</button>
+      <div class="settings-fields" id="frame-fields" hidden>
+        <label>Thiết bị<select id="frame-mode"><option value="phone">Điện thoại</option><option value="car">Xe</option></select></label>
+        <label>Khung mẫu<select id="frame-preset"><option value="auto">Tự động</option><option value="iphone">iPhone 15 Pro Max · 430×932</option><option value="car-compact">Xe · 1024×600</option><option value="car-wide">Xe · 1280×720</option><option value="custom">Tùy chỉnh</option></select></label>
+        <label>Rộng tối đa (px)<input id="frame-width" type="number" min="0" max="3840" inputmode="numeric" placeholder="Tự động"></label>
+        <label>Cao tối đa (px)<input id="frame-height" type="number" min="0" max="2160" inputmode="numeric" placeholder="Tự động"></label>
+        <label>Lề ngang (px)<input id="frame-x" type="number" min="0" max="120" inputmode="numeric" placeholder="0"></label>
+        <label>Lề dọc (px)<input id="frame-y" type="number" min="0" max="120" inputmode="numeric" placeholder="0"></label>
+        <output id="frame-preview" class="muted"></output>
+        <button id="reset-frame" class="flat-control" type="button">Đặt lại</button>
+      </div>
     </form>
   </dialog>
   <dialog id="editor" class="panel">

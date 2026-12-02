@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { OAuth2Client } from "google-auth-library";
+import { createRoadLookup } from "./roads.mjs";
 
 const clientId = process.env.GOOGLE_CLIENT_ID || "";
 const youtubeKey = process.env.YOUTUBE_API_KEY || "";
@@ -53,6 +54,8 @@ if (db.prepare("PRAGMA user_version").get().user_version === 0) {
   `);
 }
 
+const lookupRoads = createRoadLookup(db);
+
 const hash = (token) => createHash("sha256").update(token).digest("hex");
 const now = () => Math.floor(Date.now() / 1000);
 const cookie = (token, age) => `${cookieName}=${token}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${age}`;
@@ -88,6 +91,11 @@ async function handle(request, response) {
   const url = path.pathname;
   if (method !== "GET" && request.headers.origin !== origin) {
     return reply(response, 403, { error: "Yêu cầu không hợp lệ." });
+  }
+
+  if (method === "GET" && url === "/api/roads") {
+    const result = await lookupRoads(path.searchParams.get("lat"), path.searchParams.get("lon"));
+    return reply(response, result.status, result.payload);
   }
 
   const token = sessionToken(request);

@@ -74,22 +74,30 @@ Lần đầu đăng nhập bằng Google sẽ tạo tài khoản ứng dụng. T
 dùng tài khoản này để truy cập danh sách lưu trên server. Liên kết **Mở YouTube**
 dùng phiên YouTube đang có trên thiết bị.
 
-Khi quay về tab **Bảng GPS**, khung phát vẫn hiển thị và giữ nguyên phiên phát.
-Trang gửi lệnh tạm dừng khi trình duyệt báo rằng trang bị ẩn hoặc rời đi. Việc tạm
-dừng khi có cuộc gọi còn phụ thuộc hệ điều hành và trình duyệt của thiết bị.
+Bảng GPS có widget ảnh bìa, tên bài và điều khiển. Khung YouTube nhúng tạm
+dừng khi được ẩn và có thể phát tiếp trong tab YouTube. Liên kết **Mở trong
+YouTube** chuyển sang ứng dụng hoặc trang YouTube của thiết bị. Khi trình duyệt
+báo trang bị ẩn, web cũng yêu cầu tạm dừng. Việc nhận biết cuộc gọi phụ thuộc
+hệ điều hành và trình duyệt.
 
 ## Dữ liệu đường bộ và tìm kiếm YouTube
 
-Giới hạn tốc độ và điểm giao thông lấy từ OpenStreetMap qua Overpass. Vòng
-biển báo chỉ hiện số khi định vị đủ chính xác và các đoạn đường gần đó không
-cho kết quả mâu thuẫn. Biển báo trên đường là nguồn để người lái đối chiếu.
-Biểu tượng kèm khoảng cách thể hiện điểm gần vị trí, kể cả điểm trên đường bên cạnh.
+Giới hạn tốc độ, hình học đường và điểm cảnh báo lấy từ OpenStreetMap qua
+Overpass. Server lưu bản đồ quanh các ô tọa độ làm tròn và làm mới bản lưu sau
+hai phút khi có yêu cầu. Trên bảng GPS, bấm biểu tượng bản đồ để xem sơ đồ đường,
+tên đường, cảnh báo gần đó và mốc dữ liệu. Biển giới hạn chỉ hiện số khi GPS đủ
+chính xác và các đoạn đường gần đó cho kết quả nhất quán. Đối chiếu với biển báo
+thực tế. Khoảng cách thể hiện điểm gần vị trí, kể cả điểm trên đường bên cạnh.
+
 
 Để mở tìm kiếm trong web, bật **YouTube Data API v3** trong Google Cloud, tạo
 khóa chỉ dành cho API này và lưu vào GitHub Actions **Secrets** với tên
 `YOUTUBE_API_KEY`. Khi chạy Compose thủ công, đặt khóa trong môi trường của
 server. Playlist đã lưu ở bản cũ được chuyển sang **Yêu thích** khi nâng cấp.
 
-Nút **Phát khi xem GPS** giữ một khung YouTube nhỏ trên bảng GPS. Khi rời
-trang hoặc khóa màn hình, YouTube và hệ điều hành quyết định phiên phát,
-và trang yêu cầu tạm dừng khi nhận được sự kiện ẩn trang.
+## Khung hiển thị
+
+Nút mặt trời hoặc mặt trăng trên thanh trên cùng đổi nhanh Ngày/Đêm. Mục
+**Cài đặt → Khung hiển thị** lưu riêng chiều rộng, chiều cao và lề ngang/dọc
+cho Điện thoại và Xe. Chọn khung mẫu hoặc điền kích thước theo CSS px. Trang
+giới hạn khung theo cửa sổ thực tế và co đều các thành phần để vừa khung.

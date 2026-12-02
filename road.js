@@ -1,6 +1,13 @@
 const roadLimit = document.getElementById("road-limit");
 const roadSigns = document.getElementById("road-signs");
 const roadStatus = document.getElementById("road-status");
+const roadMapToggle = document.getElementById("road-map-toggle");
+const roadMapView = document.getElementById("road-map-view");
+const weatherView = document.getElementById("weather-view");
+const roadMap = document.getElementById("road-map");
+const roadName = document.getElementById("road-name");
+const roadDetails = document.getElementById("road-details");
+const roadUpdated = document.getElementById("road-updated");
 const speedPanel = document.querySelector(".speed-panel");
 const hazards = {
   crossing: ["⤫", "Điểm sang đường"],
@@ -11,7 +18,16 @@ const hazards = {
   school_zone: ["!", "Khu vực trường học"],
   curve: ["↱", "Đường cong"],
   roadworks: ["⚒", "Công trường"],
-  bump: ["∩", "Gờ giảm tốc"]
+  bump: ["∩", "Gờ giảm tốc"],
+  hump: ["∩", "Gờ giảm tốc"],
+  table: ["∩", "Gờ giảm tốc"],
+  mini_roundabout: ["⟳", "Vòng xuyến"],
+  roundabout: ["⟳", "Vòng xuyến"],
+  level_crossing: ["⋈", "Giao cắt đường sắt"],
+  gate: ["⊣", "Cổng chắn"],
+  lift_gate: ["⊣", "Rào chắn"],
+  toll_booth: ["¤", "Trạm thu phí"],
+  construction: ["⚒", "Đường đang thi công"]
 };
 let roadData = null;
 let roadRequest;
@@ -58,28 +74,26 @@ function findRoadLimit(ways, fix) {
       ? (forward || backward ? (forward === backward ? forward : undefined) : maxspeed)
       : ((nearest.angle < 90 ? forward : backward) || maxspeed);
     const valid = /^\d{1,3}$/.test(value || "") && Number(value) >= 5 && Number(value) <= 150;
-    candidates.push({ distance: nearest.distance, limit: valid ? Number(value) : null });
+    candidates.push({ distance: nearest.distance, limit: valid ? Number(value) : null, name: way.tags.name || way.tags.ref });
   }
   candidates.sort((a, b) => a.distance - b.distance);
   const closest = candidates[0];
   if (!closest || candidates.some((item) => item.distance - closest.distance < Math.max(8, fix.accuracy) &&
       item.limit !== closest.limit)) return null;
-  return closest.limit;
+  return closest;
 }
 
 function renderRoad(fix) {
   const nearby = roadData && Date.now() - roadData.time < 300000 && distanceMeters(roadData.center, fix) < 375;
-  const limit = nearby ? findRoadLimit(roadData.ways, fix) : null;
+  const match = nearby ? findRoadLimit(roadData.ways.filter((way) => way.tags.highway !== "construction"), fix) : null;
+  const limit = match?.limit ?? null;
   roadLimit.textContent = limit ?? "—";
   const over = limit !== null && Number.isFinite(fix.speed) && fix.speed * 3.6 > limit + 3;
   roadStatus.textContent = over ? "! Vượt mức OSM" : limit ? "Giới hạn theo OSM" : "Chưa rõ giới hạn";
   speedPanel.classList.toggle("over-limit", over);
   roadSigns.replaceChildren();
-  if (!nearby || fix.accuracy > 30) return;
-  const closest = roadData.nodes.map((node) => ({
-    icon: hazards[node.tags.hazard] || hazards[node.tags.traffic_calming] || hazards[node.tags.highway] || hazards[node.tags.traffic_sign],
-    distance: distanceMeters(fix, { latitude: node.lat, longitude: node.lon })
-  })).filter((item) => item.icon && item.distance <= 150).sort((a, b) => a.distance - b.distance);
+  const closest = nearby && fix.accuracy <= 30 ? nearbyAlerts(roadData, fix) : [];
+  if (!roadMapView.hidden) renderRoadMap(fix, nearby ? roadData : null, match, closest);
   for (const { icon, distance } of closest.slice(0, 2)) {
     const chip = document.createElement("span");
     chip.className = "road-sign";
@@ -90,28 +104,110 @@ function renderRoad(fix) {
   }
 }
 
+function roadAlert(tags) {
+  if (tags.level_crossing) return hazards.level_crossing;
+  const named = hazards[tags.hazard] || hazards[tags.traffic_calming] || hazards[tags.highway] ||
+    hazards[tags.traffic_sign] || hazards[tags.junction] || hazards[tags.barrier];
+  if (named) return named;
+  const code = tags.traffic_sign?.split(";")[0].trim();
+  return code ? ["!", "Biển " + code] : null;
+}
+
+function nearbyAlerts(data, fix) {
+  const points = data.nodes.map((node) => ({ location: node, icon: roadAlert(node.tags) }));
+  for (const way of data.ways) {
+    const icon = roadAlert(way.tags);
+    if (!icon) continue;
+    const location = way.geometry.reduce((closest, point) =>
+      distanceMeters(fix, { latitude: point.lat, longitude: point.lon }) <
+      distanceMeters(fix, { latitude: closest.lat, longitude: closest.lon }) ? point : closest
+    );
+    points.push({ location, icon });
+  }
+  return points.filter((item) => item.icon).map((item) => ({
+    ...item, distance: distanceMeters(fix, { latitude: item.location.lat, longitude: item.location.lon })
+  })).filter((item) => item.distance <= 210).sort((a, b) => a.distance - b.distance);
+}
+
+function renderRoadMap(fix, data, match, alerts = []) {
+  const context = roadMap.getContext("2d");
+  if (!context) return;
+  const { width, height } = roadMap;
+  context.clearRect(0, 0, width, height);
+  roadName.textContent = !fix ? "Chờ GPS" : match?.name || (data ? "Đường quanh bạn" : "Đang chờ dữ liệu đường");
+  roadDetails.textContent = alerts.slice(0, 3).map(({ icon, distance }) =>
+    icon[1] + " · " + Math.ceil(distance / 10) * 10 + " m"
+  ).join("  /  ");
+  roadUpdated.textContent = data ? (data.cached ? "Bản lưu · " : "Cập nhật ") +
+    new Intl.DateTimeFormat("vi-VN", { timeStyle: "short" }).format(data.time) : "";
+  roadUpdated.title = data?.sourceUpdatedAt ? "Mốc dữ liệu nguồn: " + data.sourceUpdatedAt : "";
+  if (!fix) return;
+  const scheme = getComputedStyle(document.documentElement);
+  const mapPoint = (point) => {
+    const { x, y } = project(point, fix);
+    return [width / 2 + x * .68, height / 2 - y * .68];
+  };
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  for (const way of data?.ways || []) {
+    const larger = /^(motorway|trunk|primary|secondary)/.test(way.tags.highway || "");
+    context.lineWidth = larger ? 4 : 2;
+    context.strokeStyle = way.tags.highway === "construction" ? "#ca9d48" :
+      larger ? scheme.getPropertyValue("--muted").trim() : scheme.getPropertyValue("--edge").trim();
+    context.beginPath();
+    for (const [index, point] of way.geometry.entries()) {
+      const [x, y] = mapPoint(point);
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.stroke();
+  }
+  context.fillStyle = "#e3a343";
+  for (const item of alerts.slice(0, 10)) {
+    const [x, y] = mapPoint(item.location);
+    context.beginPath();
+    context.arc(x, y, 4, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.fillStyle = scheme.getPropertyValue("--accent").trim();
+  context.strokeStyle = scheme.getPropertyValue("--surface").trim();
+  context.lineWidth = 2;
+  context.beginPath();
+  context.arc(width / 2, height / 2, 6, 0, Math.PI * 2);
+  context.fill();
+  context.stroke();
+}
+
+roadMapToggle.addEventListener("click", () => {
+  const show = roadMapView.hidden;
+  roadMapView.hidden = !show;
+  weatherView.hidden = show;
+  roadMapToggle.setAttribute("aria-pressed", String(show));
+  roadMapToggle.setAttribute("aria-label", show ? "Hiện thời tiết" : "Hiện bản đồ đường bộ");
+  if (show) {
+    if (latestRoadFix) renderRoad(latestRoadFix);
+    else renderRoadMap();
+  }
+});
+
 window.addEventListener("gpsfix", async ({ detail: fix }) => {
   latestRoadFix = fix;
   renderRoad(fix);
   const time = Date.now();
-  if (fix.accuracy > 40 || (roadData && distanceMeters(roadData.center, fix) < 225 && time - roadData.time < 300000) ||
+  if (fix.accuracy > 40 || (roadData && distanceMeters(roadData.center, fix) < 185 && time - roadData.time < 120000) ||
       roadRequest || time - roadAttempt < 12000) return;
   roadAttempt = time;
   const request = new AbortController();
   roadRequest = request;
-  const timeout = setTimeout(() => request.abort(), 9000);
-  const radius = "around:475," + fix.latitude.toFixed(4) + "," + fix.longitude.toFixed(4);
-  const query = '[out:json][timeout:7];(way(' + radius +
-    ')["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)(|_link)$"];node(' +
-    radius + ')["highway"~"^(crossing|traffic_signals|stop|give_way)$"];node(' +
-    radius + ')["hazard"];node(' + radius + ')["traffic_calming"];node(' + radius +
-    ')["traffic_sign"~"^(stop|give_way|school_zone|children|roadworks)$"];);out geom;';
+  const timeout = setTimeout(() => request.abort(), 11000);
+  const query = new URLSearchParams({ lat: fix.latitude.toFixed(3), lon: fix.longitude.toFixed(3) });
   try {
-    const result = await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(query), { signal: request.signal });
+    const result = await fetch("/api/roads?" + query, { signal: request.signal });
     if (!result.ok) return;
-    const { elements } = await result.json();
+    const { elements, center, fetchedAt, sourceUpdatedAt, cached } = await result.json();
     if (request.signal.aborted || roadRequest !== request) return;
-    roadData = { center: fix, time, ways: elements.filter((item) => item.type === "way" && item.geometry && item.tags),
+    roadData = { center, time: fetchedAt, sourceUpdatedAt, cached,
+      ways: elements.filter((item) => item.type === "way" && item.geometry && item.tags),
       nodes: elements.filter((item) => item.type === "node" && item.tags) };
     if (latestRoadFix) renderRoad(latestRoadFix);
   } catch {
@@ -130,6 +226,7 @@ function clearRoad() {
   roadStatus.textContent = "Chưa rõ giới hạn";
   roadSigns.replaceChildren();
   speedPanel.classList.remove("over-limit");
+  if (!roadMapView.hidden) renderRoadMap();
 }
 window.addEventListener("gpsstop", clearRoad);
 window.addEventListener("gpsstale", clearRoad);

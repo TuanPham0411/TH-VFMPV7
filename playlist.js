@@ -29,6 +29,7 @@ const playerToggle = document.getElementById("player-toggle");
 const playerNext = document.getElementById("player-next");
 const rotatePlayer = document.getElementById("rotate-player");
 const fullscreenPlayer = document.getElementById("fullscreen-player");
+const openYouTubeTrack = document.getElementById("open-youtube-track");
 const playbackPanel = document.querySelector(".playback");
 const player = document.getElementById("player");
 const stopVideo = document.getElementById("stop-video");
@@ -55,6 +56,7 @@ let accountRevision = 0;
 let youtubeSdk;
 let youtubePlayer;
 let playerFrame;
+let playerReady = false;
 let pausePending = false;
 let playingItem;
 let playingQueue = [];
@@ -76,6 +78,8 @@ function updateTrack(target) {
   const selectedId = parseYouTube(target?.getVideoUrl?.() || "")?.youtubeId ||
     (playingItem.kind === "video" ? playingItem.youtubeId : undefined);
   displayedVideo = selectedId;
+  openYouTubeTrack.href = selectedId ? "https://www.youtube.com/watch?v=" + selectedId :
+    "https://www.youtube.com/playlist?list=" + playingItem.youtubeId;
   const current = playingQueue.find((item) => item.youtubeId === selectedId);
   trackTitle.textContent = target?.getVideoData?.()?.title || current?.title || playingItem.title;
   trackTitle.title = trackTitle.textContent;
@@ -91,6 +95,7 @@ function updateTrack(target) {
 
 function stepPlayback(step) {
   if (!playingItem) return;
+  if (!document.body.classList.contains("media-tab")) showDashboardTab(false);
   const current = playingQueue.findIndex((item) => item.youtubeId === displayedVideo);
   const remoteIndex = youtubePlayer?.getPlaylistIndex?.() ?? -1;
   const remoteLength = youtubePlayer?.getPlaylist?.()?.length ?? 0;
@@ -134,8 +139,9 @@ function clearPlayer() {
   youtubePlayer?.destroy();
   youtubePlayer = undefined;
   playerFrame = undefined;
+  playerReady = false;
   player.replaceChildren();
-  stopVideo.hidden = backgroundPlay.hidden = true;
+  stopVideo.hidden = backgroundPlay.hidden = openYouTubeTrack.hidden = true;
   trackWidget.hidden = playerPrevious.hidden = playerToggle.hidden = playerNext.hidden = rotatePlayer.hidden = fullscreenPlayer.hidden = true;
   playingItem = displayedVideo = undefined;
   playingQueue = [];
@@ -153,6 +159,20 @@ function pauseForInterruption() {
   else pausePending = true;
 }
 
+window.addEventListener("mpv7tabchange", ({ detail }) => {
+  if (!detail.showGps || !playerFrame) return;
+  if (playerReady) pauseForInterruption();
+  else {
+    // An iframe without a ready API cannot be reliably paused before hiding it.
+    youtubePlayer?.destroy();
+    youtubePlayer = undefined;
+    playerFrame = undefined;
+    player.replaceChildren();
+    playerToggle.disabled = false;
+  }
+  setPlaying(false);
+});
+
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) pauseForInterruption();
 });
@@ -162,7 +182,13 @@ backgroundPlay.addEventListener("click", () => showDashboardTab(true));
 playerPrevious.addEventListener("click", () => stepPlayback(-1));
 playerNext.addEventListener("click", () => stepPlayback(1));
 playerToggle.addEventListener("click", () => {
-  if (!youtubePlayer) return;
+  if (!playingItem) return;
+  if (!document.body.classList.contains("media-tab")) showDashboardTab(false);
+  if (!playerFrame) {
+    play(playingQueue.find((item) => item.youtubeId === displayedVideo) || playingItem, playingQueue);
+    return;
+  }
+  if (!playerReady) return;
   if (youtubePlayer.getPlayerState() === 1 || youtubePlayer.getPlayerState() === 3) youtubePlayer.pauseVideo();
   else youtubePlayer.playVideo();
 });
@@ -235,7 +261,7 @@ async function play(item, queue = items.includes(item) ? [...items] : [item]) {
   frame.allowFullscreen = true;
   playerFrame = frame;
   player.replaceChildren(frame);
-  stopVideo.hidden = backgroundPlay.hidden = false;
+  stopVideo.hidden = backgroundPlay.hidden = openYouTubeTrack.hidden = false;
   trackWidget.hidden = playerPrevious.hidden = playerToggle.hidden = playerNext.hidden = rotatePlayer.hidden = fullscreenPlayer.hidden = false;
   playerToggle.disabled = true;
   updateTrack();
@@ -247,9 +273,10 @@ async function play(item, queue = items.includes(item) ? [...items] : [item]) {
       events: {
         onReady({ target }) {
           if (playerFrame !== frame) return;
+          playerReady = true;
           playerToggle.disabled = false;
           updateTrack(target);
-          if (document.hidden || pausePending) target.pauseVideo();
+          if (document.hidden || pausePending || !document.body.classList.contains("media-tab")) target.pauseVideo();
           pausePending = false;
         },
         onStateChange({ target, data }) {
@@ -257,7 +284,7 @@ async function play(item, queue = items.includes(item) ? [...items] : [item]) {
           const isPlaying = data === yt.PlayerState.PLAYING;
           setPlaying(isPlaying);
           updateTrack(target);
-          if (isPlaying && document.hidden) target.pauseVideo();
+          if (isPlaying && (document.hidden || !document.body.classList.contains("media-tab"))) target.pauseVideo();
         },
         onError() {
           if (playerFrame !== frame) return;

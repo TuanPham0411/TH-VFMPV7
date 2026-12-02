@@ -37,7 +37,8 @@ jobs:
           page=$(docker compose --project-name th-vfmpv7 exec -T web wget -Y off -qO- --header 'Host: mpv7.th.io.vn' http://127.0.0.1/)
           grep -Fq 'id="account-button"' <<< "$page"
           grep -Fq 'function showDashboardTab' <<< "$page"
-          grep -Fq 'id="settings-button"' <<< "$page"
+          grep -Fq 'id="theme-toggle"' <<< "$page"
+          grep -Fq 'id="frame-preset"' <<< "$page"
           grep -Fq 'id="road-limit"' <<< "$page"
           grep -Fq 'id="playlist-select"' <<< "$page"
           session=$(docker compose --project-name th-vfmpv7 exec -T web wget -Y off -qO- --header 'Host: mpv7.th.io.vn' http://127.0.0.1/api/session)
@@ -51,10 +52,16 @@ jobs:
           else
             echo "::warning title=YouTube Search::YOUTUBE_API_KEY is missing. The playlist and link controls remain available."
           fi
+          if road_data=$(docker compose --project-name th-vfmpv7 exec -T web wget -T 12 -Y off -qO- --header 'Host: mpv7.th.io.vn' 'http://127.0.0.1/api/roads?lat=10.77&lon=106.69') &&
+             grep -Fq '"elements":[{' <<< "$road_data"; then
+            echo "::notice title=Road data::The deployed server returned mapped roads from OpenStreetMap."
+          else
+            echo "::warning title=Road data::OpenStreetMap data could not be verified from the deployed server."
+          fi
           if public_page=$(curl -fsS --retry 2 --max-time 10 https://mpv7.th.io.vn/) &&
              grep -Fq 'id="account-button"' <<< "$public_page" &&
              grep -Fq 'id="road-limit"' <<< "$public_page" &&
-             grep -Fq 'id="settings-button"' <<< "$public_page" &&
+             grep -Fq 'id="frame-preset"' <<< "$public_page" &&
              curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/drive-day.webp -o /dev/null &&
              curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/vinfast.png -o /dev/null; then
             echo "::notice title=Public page::The updated page is served by mpv7.th.io.vn."
