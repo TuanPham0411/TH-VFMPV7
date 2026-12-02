@@ -37,7 +37,7 @@ jobs:
           page=$(docker compose --project-name th-vfmpv7 exec -T web wget -Y off -qO- --header 'Host: mpv7.th.io.vn' http://127.0.0.1/)
           grep -Fq 'id="account-button"' <<< "$page"
           grep -Fq 'function showDashboardTab' <<< "$page"
-          grep -Fq 'id="theme-button"' <<< "$page"
+          grep -Fq 'id="settings-button"' <<< "$page"
           grep -Fq 'id="road-limit"' <<< "$page"
           grep -Fq 'id="playlist-select"' <<< "$page"
           session=$(docker compose --project-name th-vfmpv7 exec -T web wget -Y off -qO- --header 'Host: mpv7.th.io.vn' http://127.0.0.1/api/session)
@@ -54,8 +54,8 @@ jobs:
           if public_page=$(curl -fsS --retry 2 --max-time 10 https://mpv7.th.io.vn/) &&
              grep -Fq 'id="account-button"' <<< "$public_page" &&
              grep -Fq 'id="road-limit"' <<< "$public_page" &&
-             grep -Fq 'id="playlist-select"' <<< "$public_page" &&
-             curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/drive-night.webp -o /dev/null &&
+             grep -Fq 'id="settings-button"' <<< "$public_page" &&
+             curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/drive-day.webp -o /dev/null &&
              curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/vinfast.png -o /dev/null; then
             echo "::notice title=Public page::The updated page is served by mpv7.th.io.vn."
           else

@@ -67,16 +67,14 @@ window.addEventListener("gpsstop", () => {
   conditionsStatus.textContent = initialConditionsStatus;
 });
 
-const phoneMode = document.getElementById("phone-mode");
-const carMode = document.getElementById("car-mode");
+const modeSwitch = document.getElementById("mode-switch");
 const modeStorageKey = "mpv7-display-mode";
 
 function chooseDisplayMode(mode) {
   const isCar = mode === "car";
   setGpsMode(mode);
   document.body.classList.toggle("car-mode", isCar);
-  phoneMode.setAttribute("aria-pressed", String(!isCar));
-  carMode.setAttribute("aria-pressed", String(isCar));
+  modeSwitch.setAttribute("aria-checked", String(isCar));
   try {
     localStorage.setItem(modeStorageKey, mode);
   } catch {
@@ -84,8 +82,9 @@ function chooseDisplayMode(mode) {
   }
 }
 
-phoneMode.addEventListener("click", () => chooseDisplayMode("phone"));
-carMode.addEventListener("click", () => chooseDisplayMode("car"));
+modeSwitch.addEventListener("click", () => {
+  chooseDisplayMode(modeSwitch.getAttribute("aria-checked") === "true" ? "phone" : "car");
+});
 try {
   if (localStorage.getItem(modeStorageKey) === "car") chooseDisplayMode("car");
 } catch {
@@ -108,29 +107,61 @@ function showDashboardTab(showGps) {
 dashboardTab.addEventListener("click", () => showDashboardTab(true));
 youtubeTab.addEventListener("click", () => showDashboardTab(false));
 
-const themeButton = document.getElementById("theme-button");
-const themePreference = "mpv7-color-theme";
+const settings = document.getElementById("ui-settings");
+const settingsButton = document.getElementById("settings-button");
+const settingsKey = "mpv7-ui-settings";
+const preferences = {
+  theme: "dark", accent: "mint", font: "geist", size: "normal", style: "glass"
+};
+const appearanceFields = Object.fromEntries(Object.keys(preferences)
+  .map((key) => [key, document.getElementById("setting-" + key)]));
+const lightPreference = window.matchMedia("(prefers-color-scheme: light)");
 
-function applyTheme(theme) {
-  const light = theme === "light";
-  document.documentElement.dataset.theme = light ? "light" : "dark";
-  themeButton.setAttribute("aria-pressed", String(light));
-  themeButton.querySelector(".icon").textContent = light ? "☾" : "☼";
+function applyAppearance() {
+  const { theme, ...appearance } = preferences;
+  const light = theme === "light" || (theme === "auto" && lightPreference.matches);
+  Object.assign(document.documentElement.dataset, appearance, { theme: light ? "light" : "dark" });
   document.querySelector('meta[name="theme-color"]').content = light ? "#eaf3f7" : "#080f1b";
 }
 
-themeButton.addEventListener("click", () => {
-  const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-  applyTheme(theme);
-  try {
-    localStorage.setItem(themePreference, theme);
-  } catch {
-    // The theme is still applied when browser storage is unavailable.
-  }
-});
-
 try {
-  applyTheme(localStorage.getItem(themePreference));
+  const saved = JSON.parse(localStorage.getItem(settingsKey) || "{}");
+  const oldTheme = localStorage.getItem("mpv7-color-theme");
+  for (const [key, field] of Object.entries(appearanceFields)) {
+    const value = saved?.[key] ?? (key === "theme" ? oldTheme : null);
+    if (Array.from(field.options).some((option) => option.value === value)) preferences[key] = value;
+  }
 } catch {
-  applyTheme("dark");
+  // Use the built-in presets if storage is unavailable.
 }
+
+for (const [key, field] of Object.entries(appearanceFields)) {
+  field.value = preferences[key];
+  field.addEventListener("change", () => {
+    preferences[key] = field.value;
+    applyAppearance();
+    try { localStorage.setItem(settingsKey, JSON.stringify(preferences)); } catch {}
+  });
+}
+settingsButton.addEventListener("click", () => settings.showModal());
+lightPreference.addEventListener?.("change", applyAppearance);
+applyAppearance();
+
+const viewportShell = document.querySelector("main");
+function fitDashboard() {
+  const visibleHeight = Math.min(window.innerHeight, window.visualViewport?.height || window.innerHeight);
+  const requiredHeight = viewportShell.offsetHeight;
+  const factor = requiredHeight > 0 ? Math.min(1, (visibleHeight - 1) / requiredHeight) : 1;
+  viewportShell.style.setProperty("--ui-fit", String(Math.max(.1, factor)));
+}
+if (window.ResizeObserver) new ResizeObserver(fitDashboard).observe(viewportShell);
+if (window.MutationObserver) {
+  new MutationObserver(fitDashboard).observe(document.documentElement, {
+    subtree: true, childList: true, attributes: true,
+    attributeFilter: ["class", "hidden", "data-font", "data-size", "data-style"]
+  });
+}
+window.addEventListener("resize", fitDashboard);
+window.visualViewport?.addEventListener("resize", fitDashboard);
+document.fonts?.ready.then(fitDashboard);
+fitDashboard();

@@ -20,6 +20,16 @@ const editName = document.getElementById("edit-name");
 const editMessage = document.getElementById("edit-message");
 const editHeading = document.getElementById("edit-heading");
 const editLinkLabel = document.getElementById("edit-link-label");
+const suggestions = document.getElementById("search-suggestions");
+const trackWidget = document.getElementById("track-widget");
+const trackTitle = document.getElementById("track-title");
+const trackArt = document.getElementById("track-art");
+const playerPrevious = document.getElementById("player-prev");
+const playerToggle = document.getElementById("player-toggle");
+const playerNext = document.getElementById("player-next");
+const rotatePlayer = document.getElementById("rotate-player");
+const fullscreenPlayer = document.getElementById("fullscreen-player");
+const playbackPanel = document.querySelector(".playback");
 const player = document.getElementById("player");
 const stopVideo = document.getElementById("stop-video");
 const playerStatus = document.getElementById("player-status");
@@ -46,6 +56,60 @@ let youtubeSdk;
 let youtubePlayer;
 let playerFrame;
 let pausePending = false;
+let playingItem;
+let playingQueue = [];
+let displayedVideo;
+let searchTimer;
+let searchAvailableAt = 0;
+let searchSuggestionIndex = -1;
+let suggestionItems = [];
+
+function setPlaying(isPlaying) {
+  document.body.classList.toggle("is-playing", isPlaying);
+  playerToggle.dataset.playing = String(isPlaying);
+  playerToggle.setAttribute("aria-label", isPlaying ? "Tạm dừng" : "Phát");
+  playerToggle.title = isPlaying ? "Tạm dừng" : "Phát";
+}
+
+function updateTrack(target) {
+  if (!playingItem) return;
+  const selectedId = parseYouTube(target?.getVideoUrl?.() || "")?.youtubeId ||
+    (playingItem.kind === "video" ? playingItem.youtubeId : undefined);
+  displayedVideo = selectedId;
+  const current = playingQueue.find((item) => item.youtubeId === selectedId);
+  trackTitle.textContent = target?.getVideoData?.()?.title || current?.title || playingItem.title;
+  trackTitle.title = trackTitle.textContent;
+  trackArt.hidden = !selectedId;
+  if (selectedId) trackArt.src = "https://i.ytimg.com/vi/" + selectedId + "/mqdefault.jpg";
+  const position = playingQueue.indexOf(current);
+  const remoteIndex = target?.getPlaylistIndex?.() ?? -1;
+  const remoteLength = target?.getPlaylist?.()?.length ?? 0;
+  playerPrevious.disabled = position < 1 && remoteIndex < 1;
+  playerNext.disabled = (position < 0 || position >= playingQueue.length - 1) &&
+    (remoteIndex < 0 || remoteIndex >= remoteLength - 1);
+}
+
+function stepPlayback(step) {
+  if (!playingItem) return;
+  const current = playingQueue.findIndex((item) => item.youtubeId === displayedVideo);
+  const remoteIndex = youtubePlayer?.getPlaylistIndex?.() ?? -1;
+  const remoteLength = youtubePlayer?.getPlaylist?.()?.length ?? 0;
+  const remoteNext = remoteIndex + step;
+  if (remoteIndex >= 0 && remoteNext >= 0 && remoteNext < remoteLength) {
+    if (step < 0) youtubePlayer.previousVideo();
+    else youtubePlayer.nextVideo();
+    return;
+  }
+  const next = current >= 0 ? playingQueue[current + step] : undefined;
+  if (next) play(next, playingQueue);
+}
+
+function expandPlayer(expanded) {
+  document.body.classList.toggle("player-expanded", expanded);
+  fullscreenPlayer.setAttribute("aria-label", expanded ? "Thoát toàn màn hình" : "Toàn màn hình phát");
+  fullscreenPlayer.title = fullscreenPlayer.getAttribute("aria-label");
+  fullscreenPlayer.textContent = expanded ? "×" : "⛶";
+}
 
 function loadYouTubeSdk() {
   if (window.YT?.Player) return Promise.resolve(window.YT);
@@ -72,6 +136,11 @@ function clearPlayer() {
   playerFrame = undefined;
   player.replaceChildren();
   stopVideo.hidden = backgroundPlay.hidden = true;
+  trackWidget.hidden = playerPrevious.hidden = playerToggle.hidden = playerNext.hidden = rotatePlayer.hidden = fullscreenPlayer.hidden = true;
+  playingItem = displayedVideo = undefined;
+  playingQueue = [];
+  setPlaying(false);
+  expandPlayer(false);
   playerStatus.hidden = true;
   document.body.classList.remove("has-player");
   pausePending = false;
@@ -90,6 +159,35 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", pauseForInterruption);
 stopVideo.addEventListener("click", clearPlayer);
 backgroundPlay.addEventListener("click", () => showDashboardTab(true));
+playerPrevious.addEventListener("click", () => stepPlayback(-1));
+playerNext.addEventListener("click", () => stepPlayback(1));
+playerToggle.addEventListener("click", () => {
+  if (!youtubePlayer) return;
+  if (youtubePlayer.getPlayerState() === 1 || youtubePlayer.getPlayerState() === 3) youtubePlayer.pauseVideo();
+  else youtubePlayer.playVideo();
+});
+rotatePlayer.addEventListener("click", () => {
+  const portrait = playbackPanel.classList.toggle("portrait-player");
+  rotatePlayer.setAttribute("aria-pressed", String(portrait));
+});
+fullscreenPlayer.addEventListener("click", async () => {
+  const expanded = !document.body.classList.contains("player-expanded");
+  expandPlayer(expanded);
+  try {
+    if (expanded) await playbackPanel.requestFullscreen?.();
+    else if (document.fullscreenElement === playbackPanel) await document.exitFullscreen();
+  } catch {
+    // Use an expanded viewport layout when native fullscreen is unavailable.
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement) expandPlayer(false);
+});
+window.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !document.body.classList.contains("player-expanded")) return;
+  expandPlayer(false);
+  if (document.fullscreenElement === playbackPanel) document.exitFullscreen().catch(() => {});
+});
 
 function parseYouTube(link) {
   let url;
@@ -111,8 +209,10 @@ function parseYouTube(link) {
   return /^[\w-]{11}$/.test(id || "") ? { kind: "video", youtubeId: id } : null;
 }
 
-async function play(item) {
+async function play(item, queue = items.includes(item) ? [...items] : [item]) {
   clearPlayer();
+  playingItem = item;
+  playingQueue = queue;
   activeItem = item.id;
   const frame = document.createElement("iframe");
   const base = "https://www.youtube-nocookie.com/embed/";
@@ -124,7 +224,7 @@ async function play(item) {
   if (item.kind === "playlist") {
     url.searchParams.set("list", item.youtubeId);
   } else {
-    const nextVideos = (items.includes(item) ? items.slice(items.indexOf(item) + 1) : [])
+    const nextVideos = queue.slice(queue.indexOf(item) + 1)
       .filter((entry) => entry.kind === "video").map((entry) => entry.youtubeId);
     if (nextVideos.length) url.searchParams.set("playlist", nextVideos.join(","));
   }
@@ -136,6 +236,9 @@ async function play(item) {
   playerFrame = frame;
   player.replaceChildren(frame);
   stopVideo.hidden = backgroundPlay.hidden = false;
+  trackWidget.hidden = playerPrevious.hidden = playerToggle.hidden = playerNext.hidden = rotatePlayer.hidden = fullscreenPlayer.hidden = false;
+  playerToggle.disabled = true;
+  updateTrack();
   document.body.classList.add("has-player");
   try {
     const yt = await loadYouTubeSdk();
@@ -144,13 +247,17 @@ async function play(item) {
       events: {
         onReady({ target }) {
           if (playerFrame !== frame) return;
+          playerToggle.disabled = false;
+          updateTrack(target);
           if (document.hidden || pausePending) target.pauseVideo();
           pausePending = false;
         },
         onStateChange({ target, data }) {
-          if (playerFrame === frame && data === yt.PlayerState.PLAYING && document.hidden) {
-            target.pauseVideo();
-          }
+          if (playerFrame !== frame) return;
+          const isPlaying = data === yt.PlayerState.PLAYING;
+          setPlaying(isPlaying);
+          updateTrack(target);
+          if (isPlaying && document.hidden) target.pauseVideo();
         },
         onError() {
           if (playerFrame !== frame) return;
@@ -329,6 +436,8 @@ async function showAccount(user) {
   items = [];
   searchItems = null;
   activeIndex = 0;
+  clearTimeout(searchTimer);
+  closeSuggestions();
   if (editor.open) editor.close();
   clearPlayer();
   showLists();
@@ -381,25 +490,89 @@ editForm.addEventListener("submit", async (event) => {
 previousTrack.addEventListener("click", () => { activeIndex--; renderPlaylist(); });
 nextTrack.addEventListener("click", () => { activeIndex++; renderPlaylist(); });
 backToPlaylist.addEventListener("click", () => { searchItems = null; activeIndex = 0; renderPlaylist(); });
-searchForm.addEventListener("submit", (event) => {
-  event.preventDefault();
+function closeSuggestions() {
+  suggestions.hidden = true;
+  searchSuggestionIndex = -1;
+  searchQuery.setAttribute("aria-expanded", "false");
+  searchQuery.removeAttribute("aria-activedescendant");
+}
+
+function chooseSuggestion(index) {
+  if (!suggestionItems[index]) return;
+  searchItems = suggestionItems;
+  activeIndex = index;
+  searchQuery.value = suggestionItems[index].title;
+  renderPlaylist();
+  closeSuggestions();
+}
+
+function showSuggestions(results) {
+  suggestionItems = results.slice(0, 3);
+  suggestions.replaceChildren();
+  suggestionItems.forEach((item, index) => {
+    const option = makeButton(item.title, item.title, () => chooseSuggestion(index));
+    option.id = "search-option-" + index;
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", "false");
+    option.tabIndex = -1;
+    suggestions.append(option);
+  });
+  suggestions.hidden = !suggestionItems.length;
+  searchSuggestionIndex = -1;
+  searchQuery.setAttribute("aria-expanded", String(suggestionItems.length > 0));
+}
+
+function scheduleSearch(delay) {
+  clearTimeout(searchTimer);
   const query = searchQuery.value.trim();
   if (!query) return;
-  const submit = searchForm.querySelector("button");
-  submit.disabled = true;
-  safely(async () => {
+  const wait = Math.max(delay, searchAvailableAt - Date.now());
+  searchTimer = setTimeout(() => safely(async () => {
     const revision = accountRevision;
+    const submit = searchForm.querySelector("button");
+    submit.disabled = true;
+    searchAvailableAt = Date.now() + 5200;
     try {
-      const data = await getJson("/api/youtube?q=" + encodeURIComponent(query));
-      if (revision !== accountRevision) return;
-      searchItems = data.items;
-      activeIndex = 0;
-      renderPlaylist();
-      if (!searchItems.length) playlistStatus.textContent = "Không có video phù hợp.";
+      const { items: matches } = await getJson("/api/youtube?q=" + encodeURIComponent(query));
+      if (revision !== accountRevision || searchQuery.value.trim() !== query) return;
+      showSuggestions(matches);
+      if (!suggestionItems.length) playlistStatus.textContent = "Không có video phù hợp.";
     } finally {
       submit.disabled = false;
     }
-  });
+  }), wait);
+}
+
+searchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  scheduleSearch(0);
+});
+searchQuery.addEventListener("input", () => {
+  closeSuggestions();
+  scheduleSearch(750);
+});
+searchQuery.addEventListener("keydown", (event) => {
+  if (suggestions.hidden) return;
+  if (event.key === "Escape") {
+    closeSuggestions();
+    return;
+  }
+  if (event.key === "Enter" && searchSuggestionIndex >= 0) {
+    event.preventDefault();
+    chooseSuggestion(searchSuggestionIndex);
+    return;
+  }
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  event.preventDefault();
+  const direction = event.key === "ArrowDown" ? 1 : -1;
+  searchSuggestionIndex = (searchSuggestionIndex + direction + suggestionItems.length) % suggestionItems.length;
+  for (const [index, option] of Array.from(suggestions.children).entries()) {
+    option.setAttribute("aria-selected", String(index === searchSuggestionIndex));
+  }
+  searchQuery.setAttribute("aria-activedescendant", "search-option-" + searchSuggestionIndex);
+});
+document.addEventListener("click", (event) => {
+  if (!searchForm.contains(event.target)) closeSuggestions();
 });
 
 signout.addEventListener("click", async () => {

@@ -247,7 +247,7 @@ async function searchYouTube(response, subject, query) {
   searchCount++;
   const queryParams = new URLSearchParams({
     part: "snippet", type: "video", videoEmbeddable: "true", videoSyndicated: "true",
-    maxResults: "8", q: query, regionCode: "VN", relevanceLanguage: "vi"
+    maxResults: "3", q: query, regionCode: "VN", relevanceLanguage: "vi"
   });
   try {
     const result = await fetch("https://www.googleapis.com/youtube/v3/search?" + queryParams, {

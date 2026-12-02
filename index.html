@@ -102,7 +102,6 @@
     .secondary, input { color: var(--text); background: var(--raised); border-color: var(--edge); }
     .icon-button { display: grid; min-width: 44px; padding: 0; place-items: center; }
     .icon { display: inline-grid; width: 1.2em; height: 1.2em; flex: none; place-items: center; line-height: 1; font-weight: 750; }
-    #theme-button .icon { font-size: 1.2rem; }
     .icon-play::before {
       width: 0;
       height: 0;
@@ -355,6 +354,184 @@
       .has-player:not(.media-tab) .speed { font-size: 3rem; }
       .has-player:not(.media-tab) .speed-controls { padding-top: .25rem; }
     }
+    @font-face { font-family: Geist; src: url("/assets/geist.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: "Be Vietnam Pro"; src: url("/assets/be-vietnam-pro.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+    :root {
+      --ui-font: Geist, system-ui, sans-serif;
+      --ui-size: 1;
+      --panel-fill: #101c2bf0;
+      --edge: #31465b;
+      --raised: #18283b;
+      --ease: cubic-bezier(.2, .75, .3, 1);
+    }
+    :root[data-theme="light"] { --panel-fill: #f7fbfcee; --edge: #c5d7e0; }
+    [data-font="vietnam"] { --ui-font: "Be Vietnam Pro", system-ui, sans-serif; }
+    [data-font="system"] { --ui-font: system-ui, -apple-system, sans-serif; }
+    [data-size="compact"] { --ui-size: .91; font-size: 91%; }
+    [data-size="large"] { --ui-size: 1.12; font-size: 112%; }
+    [data-accent="azure"] { --accent: #91ccff; --accent-ink: #10263f; }
+    [data-theme="light"][data-accent="azure"] { --accent: #125c98; --accent-ink: #fff; }
+    [data-accent="amber"] { --accent: #ffd088; --accent-ink: #382211; }
+    [data-theme="light"][data-accent="amber"] { --accent: #824700; --accent-ink: #fff; }
+    [data-style="solid"] { --panel-fill: var(--surface); --shadow: none; }
+    [data-style="solid"] .backdrop { opacity: .25; }
+    [data-style="contrast"] { --panel-fill: var(--page); --edge: var(--muted); --shadow: none; }
+    [data-style="contrast"] .backdrop { opacity: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body { position: fixed; inset: 0; }
+    body { font-family: var(--ui-font); font-size: 1rem; }
+    main {
+      --ui-fit: 1;
+      width: 100%;
+      max-width: 76rem;
+      transform: scale(var(--ui-fit));
+      transform-origin: top center;
+    }
+    [data-theme="light"] .backdrop {
+      background: linear-gradient(180deg, #eaf3f776, #eaf3f7e5 94%),
+        url("/assets/drive-day.webp") center 54% / cover;
+    }
+    .panel {
+      background: var(--panel-fill);
+      border-radius: 1.05rem;
+      transition: background-color .22s var(--ease), border-color .22s var(--ease);
+    }
+    .speed-panel {
+      background: radial-gradient(ellipse at 88% 25%, #427d7a24, transparent 62%), var(--panel-fill);
+    }
+    .brand-mark { background: #fff; border-color: #ffffff73; }
+    .brand img { filter: grayscale(1) brightness(.65) contrast(1.2); }
+    [data-theme="light"] .brand-mark { background: #050505; border-color: #111; }
+    [data-theme="light"] .brand img { filter: grayscale(1) brightness(1.27); }
+    .topbar { margin-bottom: .55rem; }
+    .toolbar { gap: .45rem; margin-bottom: .55rem; flex-direction: row; align-items: center; }
+    .tabs.segmented { padding: .15rem; gap: .16rem; }
+    .tabs.segmented button { min-width: 44px; padding-inline: 0; font-size: 1.2rem; }
+    .youtube-icon {
+      display: inline-grid; place-items: center; width: 1.5rem; height: 1.05rem;
+      background: #d72336; border-radius: .31rem; flex: none;
+    }
+    .youtube-icon::after {
+      width: 0; height: 0; border-block: .26rem solid transparent;
+      border-left: .39rem solid #fff; content: "";
+    }
+    button {
+      transition: background-color .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease), transform .14s var(--ease);
+    }
+    .mode-switch {
+      display: grid; position: relative; grid-template-columns: 1fr 1fr; align-items: center;
+      isolation: isolate; min-width: 9rem; padding: .24rem; gap: .22rem;
+      border-radius: .8rem; font-size: .78rem; color: var(--muted);
+    }
+    .mode-switch .mode-thumb {
+      position: absolute; z-index: -1; inset: .22rem auto .22rem .22rem; width: calc(50% - .33rem);
+      border: 1px solid var(--edge); border-radius: .57rem; background: var(--surface);
+      transition: transform .25s var(--ease), background-color .2s var(--ease);
+    }
+    .mode-switch[aria-checked="true"] .mode-thumb { transform: translateX(calc(100% + .22rem)); }
+    .mode-switch[aria-checked="false"] span:nth-child(2),
+    .mode-switch[aria-checked="true"] span:last-child { color: var(--accent); }
+    .content, .dashboard { gap: .55rem; }
+    .speed { font-size: clamp(3.1rem, calc(9vw * var(--ui-size)), 7.25rem); }
+    .conditions-panel #map { min-height: 36px; }
+    .road-reminders:empty { min-height: 0; }
+    .track-widget {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+      gap: .5rem; min-width: 0; padding: .35rem;
+      border: 1px solid var(--edge); border-radius: .7rem; background: var(--raised);
+    }
+    #track-art { border-radius: .35rem; width: 42px; height: 42px; object-fit: cover; }
+    #track-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .79rem; }
+    .music-wave { display: flex; align-items: center; gap: 2px; width: 18px; height: 17px; color: var(--accent); }
+    .music-wave i { width: 2px; height: 14px; border-radius: 2px; background: currentColor; transform: scaleY(.22); }
+    .is-playing .music-wave i { animation: sound-wave .85s ease-in-out infinite alternate; }
+    .music-wave i:nth-child(2) { animation-delay: -.25s; }
+    .music-wave i:nth-child(3) { animation-delay: -.55s; }
+    .music-wave i:nth-child(4) { animation-delay: -.38s; }
+    @keyframes sound-wave { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
+    .player-stage { min-width: 0; }
+    .has-player .playback { display: grid; gap: .3rem; align-content: start; }
+    .player-tools { flex-flow: row wrap; margin: 0; }
+    .player-tools .icon-button { width: 44px; min-width: 44px; padding: 0; font-size: 1.12rem; }
+    .player-tools:has(button:not([hidden])) { margin-top: 0; }
+    .has-player:not(.media-tab) .playback { padding: .45rem; }
+    .has-player:not(.media-tab) #player iframe { height: 200px; }
+    body:not(.media-tab) :is(#background-play, #rotate-player, #fullscreen-player) { display: none; }
+    .media-tab #player iframe, .media-tab .player-placeholder {
+      height: clamp(200px, 32vh, 300px); height: clamp(200px, 32dvh, 300px);
+    }
+    .media-tab .portrait-player #player { max-width: 230px; margin-inline: auto; }
+    .media-tab .portrait-player #player iframe { height: clamp(235px, 42vh, 390px); height: clamp(235px, 42dvh, 390px); }
+    .media-tab.has-player .playback { grid-template-columns: minmax(0, 1fr); }
+    .media-tab .player-tools { flex-direction: row; }
+    .media-tab #player-status { grid-column: auto; }
+    .media-tab #media { min-width: 0; }
+    #search-form { position: relative; }
+    #search-suggestions {
+      position: absolute; bottom: calc(100% + .3rem); left: 0; right: 0; z-index: 3;
+      display: grid; gap: .2rem; padding: .28rem;
+      border: 1px solid var(--edge); border-radius: .7rem; background: var(--surface); box-shadow: var(--shadow);
+    }
+    #search-suggestions button, #player-toggle { touch-action: manipulation; }
+    #search-suggestions button {
+      min-width: 0; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap;
+      border-radius: .45rem;
+    }
+    #search-suggestions [aria-selected="true"] { color: var(--accent-ink); background: var(--accent); }
+    .settings-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; }
+    #settings-form { display: grid; grid-template-columns: minmax(0,1fr); gap: .65rem; margin: 0; }
+    .settings-fields label { min-width: 0; display: grid; gap: .2rem; }
+    .settings-fields select { width: 100%; }
+    #settings-form > button { justify-self: end; min-width: 5rem; }
+    .player-expanded main { transform: none; }
+    .player-expanded .player-stage {
+      position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: #020407;
+    }
+    .player-expanded #player { width: 100%; height: 100%; max-width: none; }
+    .player-expanded .player-stage #player iframe { width: 100%; height: 100%; border-radius: 0; }
+    .player-expanded .portrait-player #player { width: min(100%, 56dvh); min-width: min(200px, 100vw); }
+    .player-expanded .player-tools {
+      position: fixed; z-index: 6; top: max(.6rem, env(safe-area-inset-top)); right: max(.6rem, env(safe-area-inset-right));
+    }
+    .player-expanded .player-tools button:not(#fullscreen-player) { display: none; }
+    @media (min-width: 43rem) {
+      .topbar { margin-bottom: .5rem; }
+      .has-player:not(.media-tab) .content { grid-template-columns: minmax(0, 1fr) minmax(216px, 24%); align-items: start; }
+      .has-player:not(.media-tab) .dashboard { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .has-player:not(.media-tab) .speed { font-size: clamp(3.2rem, 7vw, 5.5rem); }
+      .media-tab.has-player .playback { grid-template-columns: minmax(0, 1fr) minmax(12rem, 21%); }
+      .media-tab.has-player .player-stage { grid-row: 1 / span 3; }
+      .media-tab .track-widget, .media-tab .player-tools, .media-tab #player-status { grid-column: 2; }
+    }
+    @media (max-width: 42.9rem) {
+      .has-player:not(.media-tab) .playback { grid-template-columns: minmax(0, 1fr); }
+      .has-player:not(.media-tab) .player-tools { justify-content: center; }
+      .has-player:not(.media-tab) #track-art { width: 34px; height: 34px; }
+    }
+    .settings-icon { position: relative; width: 17px; height: 17px; }
+    .settings-icon::before, .settings-icon::after { position: absolute; content: ""; }
+    .settings-icon::before {
+      inset: 0; background: currentColor;
+      clip-path: polygon(39% 0,61% 0,65% 15%,75% 20%,88% 15%,100% 34%,88% 45%,88% 55%,100% 66%,88% 85%,75% 80%,65% 85%,61% 100%,39% 100%,35% 85%,25% 80%,12% 85%,0 66%,12% 55%,12% 45%,0 34%,12% 15%,25% 20%,35% 15%);
+    }
+    .settings-icon::after { inset: 35%; border-radius: 50%; background: var(--raised); }
+    #player-toggle::before {
+      width: 0; height: 0; border-block: .34rem solid transparent;
+      border-left: .53rem solid currentColor; content: "";
+    }
+    #player-toggle[data-playing="true"]::before {
+      width: .56rem; height: .68rem; border-block: 0; border-inline: .17rem solid currentColor;
+    }
+    @media (min-width: 23.5rem) and (max-width: 42.9rem) {
+      .has-player:not(.media-tab) .playback { grid-template-columns: 200px minmax(0, 1fr); }
+      .has-player:not(.media-tab) .player-stage { grid-row: 1 / span 3; }
+      .has-player:not(.media-tab) .track-widget, .has-player:not(.media-tab) .player-tools { grid-column: 2; }
+      .has-player:not(.media-tab) .player-tools { justify-content: start; }
+      .has-player:not(.media-tab) #player-status { grid-column: 2; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -366,21 +543,21 @@
         <h1>MPV7</h1>
       </div>
       <div class="top-actions">
-        <button type="button" id="theme-button" class="secondary icon-button" aria-label="Giao diện sáng" aria-pressed="false">
-          <span class="icon" aria-hidden="true">☼</span>
+        <button type="button" id="settings-button" class="secondary icon-button" aria-label="Cài đặt giao diện" title="Cài đặt giao diện">
+          <span class="settings-icon" aria-hidden="true"></span>
         </button>
         <button type="button" id="account-button" class="secondary" aria-controls="media">Đăng nhập Google</button>
       </div>
     </header>
     <div class="toolbar">
       <nav class="tabs segmented" aria-label="Nội dung">
-        <button type="button" id="dashboard-tab" aria-controls="dashboard-view" aria-current="true"><span class="icon" aria-hidden="true">⌖</span>Bảng GPS</button>
-        <button type="button" id="youtube-tab" aria-controls="media"><span class="icon icon-play" aria-hidden="true"></span>YouTube &amp; playlist</button>
+        <button type="button" id="dashboard-tab" aria-label="Bảng GPS" title="Bảng GPS" aria-controls="dashboard-view" aria-current="true"><span class="icon" aria-hidden="true">⌖</span></button>
+        <button type="button" id="youtube-tab" aria-label="YouTube &amp; playlist" title="YouTube &amp; playlist" aria-controls="media"><span class="youtube-icon" aria-hidden="true"></span></button>
       </nav>
-      <div class="modes segmented" role="group" aria-label="Chế độ giao diện">
-        <button type="button" id="phone-mode" aria-pressed="true"><span class="icon" aria-hidden="true">▯</span>Điện thoại</button>
-        <button type="button" id="car-mode" aria-pressed="false"><span class="icon" aria-hidden="true">▱</span>Màn hình xe</button>
-      </div>
+      <button type="button" id="mode-switch" class="mode-switch secondary" role="switch" aria-label="Chế độ màn hình xe" aria-checked="false">
+        <span class="mode-thumb" aria-hidden="true"></span>
+        <span aria-hidden="true">Điện thoại</span><span aria-hidden="true">Xe</span>
+      </button>
     </div>
     <div class="content">
       <div class="dashboard dashboard-view" id="dashboard-view">
@@ -433,7 +610,9 @@
             <button id="new-track" type="button">Thêm link</button>
           </div>
           <form id="search-form">
-            <input id="search-query" aria-label="Tìm video YouTube" placeholder="Tìm trên YouTube…" maxlength="100" required>
+            <input id="search-query" role="combobox" aria-label="Tìm video YouTube" aria-autocomplete="list"
+                   aria-controls="search-suggestions" aria-expanded="false" placeholder="Tìm trên YouTube…" maxlength="100" autocomplete="off" required>
+            <div id="search-suggestions" role="listbox" aria-label="Kết quả YouTube" hidden></div>
             <button type="submit">Tìm</button>
           </form>
           <ol id="playlist" aria-label="Nội dung danh sách"></ol>
@@ -447,16 +626,51 @@
         <p id="playlist-status" class="muted" role="status">Đăng nhập để mở playlist.</p>
       </section>
       <section class="panel playback" aria-label="Trình phát YouTube">
-        <div class="player-placeholder"><span class="icon icon-play" aria-hidden="true"></span> Chọn video để phát</div>
-        <div id="player"></div>
-        <div class="player-tools">
-          <button id="background-play" class="secondary" type="button" hidden>Phát khi xem GPS</button>
-          <button id="stop-video" class="secondary" type="button" hidden>Dừng</button>
+        <div class="player-stage" id="player-stage">
+          <div class="player-placeholder"><span class="youtube-icon" aria-hidden="true"></span> Chọn video để phát</div>
+          <div id="player"></div>
+        </div>
+        <div class="track-widget" id="track-widget" hidden>
+          <img id="track-art" alt="" width="42" height="42" hidden>
+          <span id="track-title"></span>
+          <span class="music-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="player-tools abridged">
+          <button id="player-prev" class="secondary icon-button" type="button" aria-label="Bài trước" title="Bài trước" hidden>«</button>
+          <button id="player-toggle" class="icon-button" type="button" aria-label="Phát hoặc tạm dừng" title="Phát hoặc tạm dừng" hidden></button>
+          <button id="player-next" class="secondary icon-button" type="button" aria-label="Bài tiếp theo" title="Bài tiếp theo" hidden>»</button>
+          <button id="background-play" class="secondary icon-button" type="button" aria-label="Phát khi xem GPS" title="Phát khi xem GPS" hidden>⌖</button>
+          <button id="rotate-player" class="secondary icon-button" type="button" aria-label="Đổi khung dọc hoặc ngang" title="Đổi khung dọc hoặc ngang" hidden>↻</button>
+          <button id="fullscreen-player" class="secondary icon-button" type="button" aria-label="Toàn màn hình phát" title="Toàn màn hình phát" hidden>⛶</button>
+          <button id="stop-video" class="secondary icon-button" type="button" aria-label="Đóng trình phát" title="Đóng trình phát" hidden>×</button>
         </div>
         <p id="player-status" class="muted" role="status" hidden></p>
       </section>
     </div>
   </main>
+  <dialog id="ui-settings" class="panel" aria-labelledby="settings-title">
+    <form method="dialog" id="settings-form">
+      <h2 id="settings-title">Giao diện</h2>
+      <div class="settings-fields">
+        <label>Chủ đề<select id="setting-theme">
+          <option value="dark">Đường đêm</option><option value="light">Sương sớm</option><option value="auto">Theo thiết bị</option>
+        </select></label>
+        <label>Màu nhấn<select id="setting-accent">
+          <option value="mint">Bạc hà</option><option value="azure">Xanh lam</option><option value="amber">Hổ phách</option>
+        </select></label>
+        <label>Font chữ<select id="setting-font">
+          <option value="geist">Geist</option><option value="vietnam">Be Vietnam Pro</option><option value="system">Hệ thống</option>
+        </select></label>
+        <label>Cỡ chữ<select id="setting-size">
+          <option value="compact">Gọn</option><option value="normal">Chuẩn</option><option value="large">Lớn</option>
+        </select></label>
+        <label>Phong cách<select id="setting-style">
+          <option value="glass">Kính mờ</option><option value="solid">Phẳng</option><option value="contrast">Tương phản cao</option>
+        </select></label>
+      </div>
+      <button type="submit">Xong</button>
+    </form>
+  </dialog>
   <dialog id="editor" class="panel">
     <form id="edit-form">
       <h2 id="edit-heading"></h2>
