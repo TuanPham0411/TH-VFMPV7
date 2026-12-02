@@ -1,0 +1,5 @@
+mpv7.th.io.vn {
+	root * /srv
+	encode zstd gzip
+	file_server
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPS và tốc độ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 1rem system-ui, sans-serif; background: #101922; color: #f3f8fc; }
+    main { max-width: 40rem; margin: auto; padding: 2rem 1rem; }
+    h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+    .panel { background: #192734; border: 1px solid #364858; border-radius: 1rem; padding: 1.25rem; }
+    .speed { margin: .3rem 0 1rem; color: #86f1d2; font-size: clamp(3rem, 12vw, 5rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .speed small { font-size: 1.1rem; }
+    button { min-height: 48px; border: 0; border-radius: .6rem; padding: 0 1rem; background: #86f1d2; color: #10251e; font: inherit; font-weight: 700; }
+    button:disabled { opacity: .5; }
+    #status { line-height: 1.5; margin-bottom: 0; }
+    dl { display: grid; grid-template-columns: 1fr auto; gap: .8rem; padding: 0 .25rem; }
+    dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+    a { color: #86f1d2; }
+  </style>
+  <script src="gps.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>GPS và tốc độ</h1>
+    <section class="panel" aria-label="Tốc độ GPS">
+      <div>Tốc độ</div>
+      <div class="speed"><span id="speed">—</span> <small>km/h</small></div>
+      <button id="tracking" type="button">Bật GPS</button>
+      <p id="status" role="status">Bật GPS để xem vị trí từ điện thoại.</p>
+    </section>
+    <dl>
+      <dt>Tọa độ</dt><dd id="position">—</dd>
+      <dt>Độ chính xác</dt><dd id="accuracy">—</dd>
+      <dt>Hướng di chuyển</dt><dd id="heading">—</dd>
+      <dt>Cập nhật lúc</dt><dd id="updated">—</dd>
+    </dl>
+    <a id="map" target="_blank" rel="noopener noreferrer" hidden>Mở vị trí trên OpenStreetMap</a>
+  </main>
+</body>
+</html>
