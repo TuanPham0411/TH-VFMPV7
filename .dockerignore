@@ -6,8 +6,10 @@
 !dashboard.js
 !playlist.js
 !road.js
+!charging.js
 !assets/
 !assets/*.png
 !assets/*.webp
 !assets/*.ttf
 !assets/*-OFL.txt
+!assets/fluent-emoji-LICENSE.txt

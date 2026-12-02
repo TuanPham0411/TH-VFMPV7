@@ -4,7 +4,12 @@ const keepFor = 600000;
 const supportedTags = [
   "highway", "name", "ref", "oneway", "junction", "maxspeed", "maxspeed:forward",
   "maxspeed:backward", "traffic_sign", "traffic_calming", "hazard", "construction", "crossing",
-  "barrier", "level_crossing", "bridge", "tunnel"
+  "barrier", "level_crossing", "bridge", "tunnel", "lanes", "minspeed",
+  "maxspeed:conditional", "oneway:conditional", "man_made", "surveillance:type", "surveillance:zone",
+  ...["both", "left", "right"].flatMap((side) => [
+    "parking:" + side + ":restriction", "parking:" + side + ":restriction:conditional",
+    "parking:condition:" + side, "parking:condition:" + side + ":conditional"
+  ])
 ];
 
 function roadTile(latitude, longitude) {
@@ -16,7 +21,7 @@ function roadTile(latitude, longitude) {
   const x = Math.round(lon / tileSize);
   const y = Math.round(lat / tileSize);
   return {
-    key: x + ":" + y,
+    key: "road-info:" + x + ":" + y,
     center: { latitude: +(y * tileSize).toFixed(3), longitude: +(x * tileSize).toFixed(3) }
   };
 }
@@ -28,11 +33,12 @@ function overpassQuery({ latitude, longitude }) {
     way${around}["highway"~"^(${roads})(|_link)$"];
     way${around}["highway"="construction"];
     way${around}["hazard"];
-    node${around}["highway"~"^(crossing|traffic_signals|stop|give_way|mini_roundabout)$"];
+    node${around}["highway"~"^(crossing|traffic_signals|stop|give_way|mini_roundabout|speed_camera)$"];
     node${around}["railway"="level_crossing"];
     node${around}["hazard"];
     node${around}["traffic_calming"];
     node${around}["traffic_sign"];
+    node${around}["man_made"="surveillance"]["surveillance:zone"="traffic"];
     node${around}["barrier"~"^(gate|lift_gate|toll_booth)$"];
   );out geom;`;
 }
@@ -162,4 +168,118 @@ export function createRoadLookup(db) {
       return fallback();
     }
   };
+}
+
+export function createChargingLookup(db) {
+  db.exec("CREATE TABLE IF NOT EXISTS charging_cache (tile TEXT PRIMARY KEY, fetched INTEGER NOT NULL, payload TEXT NOT NULL)");
+  const read = db.prepare("SELECT fetched, payload FROM charging_cache WHERE tile = ?");
+  const save = db.prepare("INSERT OR REPLACE INTO charging_cache VALUES (?, ?, ?)");
+  const prune = db.prepare("DELETE FROM charging_cache WHERE tile IN (SELECT tile FROM charging_cache ORDER BY fetched DESC LIMIT -1 OFFSET 96)");
+  const active = new Map();
+  let lastRequest = 0;
+  const network = "(vin[ _-]?fast|v[ _-]?green)";
+  const stationFields = ["name", "brand", "operator", "opening_hours", "capacity", "charge", "fee", "access",
+    "addr:full", "addr:housenumber", "addr:street", "addr:city", "charging_station:output"];
+
+  async function fetchStations(center) {
+    const around = "(around:15800," + center.latitude + "," + center.longitude + ")";
+    const selectors = ["name", "brand", "operator", "network"].map((key) =>
+      'nwr' + around + '["amenity"="charging_station"]["' + key + '"~"' + network + '",i];');
+    const query = "[out:json][timeout:12];(" + selectors.join("") + ");out center;";
+    let empty;
+    for (const [host, timeout] of [["overpass-api.de", 9500], ["overpass.private.coffee", 13000]]) {
+      try {
+        const url = new URL("https://" + host + "/api/interpreter");
+        url.searchParams.set("data", query);
+        const response = await fetch(url, {
+          headers: { "User-Agent": "MPV7-Dashboard (+https://mpv7.th.io.vn)" },
+          signal: AbortSignal.timeout(timeout)
+        });
+        if (!response.ok) continue;
+        const data = await response.json();
+        if (!Array.isArray(data.elements) || data.remark || data.elements.length > 1200) continue;
+        const stations = data.elements.flatMap((element) => {
+          const point = element.center || element;
+          const tags = element.tags || {};
+          if (!Number.isFinite(point.lat) || !Number.isFinite(point.lon) ||
+              !["name", "brand", "operator", "network"].some((key) => new RegExp(network, "i").test(tags[key] || ""))) return [];
+          return [{
+            id: element.type + "/" + element.id, latitude: point.lat, longitude: point.lon,
+            ...Object.fromEntries(stationFields.filter((key) => typeof tags[key] === "string").map((key) => [key, tags[key].slice(0, 180)])),
+            sockets: Object.entries(tags).filter(([key, count]) => /^socket:[\w-]+$/.test(key) && /^(?:yes|[1-9]\d*)$/.test(count))
+              .map(([key]) => key.slice(7)).slice(0, 8)
+          }];
+        });
+        const payload = { source: "OpenStreetMap", fetchedAt: Date.now(), radiusKm: 15, stations };
+        if (stations.length) return payload;
+        empty = payload;
+      } catch {
+        // Try the other public mirror.
+      }
+    }
+    return empty || null;
+  }
+
+  return async (latitude, longitude) => {
+    const tile = roadTile(latitude, longitude);
+    if (!tile) return { status: 400, payload: { error: "Tọa độ không hợp lệ." } };
+    const center = { latitude: +tile.center.latitude.toFixed(2), longitude: +tile.center.longitude.toFixed(2) };
+    const key = center.latitude + ":" + center.longitude;
+    const cached = read.get(key);
+    if (cached && Date.now() - cached.fetched < 600000) return { status: 200, payload: JSON.parse(cached.payload) };
+    if (!active.has(key) && !active.size && Date.now() - lastRequest > 10000) {
+      lastRequest = Date.now();
+      active.set(key, fetchStations(center).finally(() => active.delete(key)));
+    }
+    const payload = await active.get(key);
+    if (payload) {
+      save.run(key, payload.fetchedAt, JSON.stringify(payload));
+      prune.run();
+      return { status: 200, payload };
+    }
+    if (cached && Date.now() - cached.fetched < 86400000) return { status: 200, payload: { ...JSON.parse(cached.payload), cached: true } };
+    return { status: 503, payload: { error: "Nguồn trạm sạc chưa phản hồi. Thử lại hoặc xem trên V-GREEN." } };
+  };
+}
+
+let routingRequests = [];
+export async function lookupChargingRoute(params) {
+  const points = ["from", "to"].map((key) => {
+    const value = params.get(key);
+    if (!/^-?\d{1,3}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/.test(value || "")) return null;
+    const [lon, lat] = value.split(",").map(Number);
+    return Math.abs(lon) <= 180 && Math.abs(lat) <= 85 ? [lon, lat] : null;
+  });
+  if (points.some((point) => !point) || Math.hypot(points[0][0] - points[1][0], points[0][1] - points[1][1]) > .5) {
+    return { status: 400, payload: { error: "Tọa độ tuyến đường không hợp lệ hoặc quá xa." } };
+  }
+  const now = Date.now();
+  routingRequests = routingRequests.filter((time) => now - time < 60000);
+  if (routingRequests.length >= 24 || now - (routingRequests.at(-1) || 0) < 1000) {
+    return { status: 429, payload: { error: "Dịch vụ đang bận. Hãy thử lại sau." } };
+  }
+  routingRequests.push(now);
+  const coords = points.map((point) => point.join(",")).join(";");
+  const query = "?overview=full&geometries=geojson&steps=true&alternatives=false";
+  for (const base of ["https://routing.openstreetmap.de/routed-car", "https://router.project-osrm.org"]) {
+    try {
+      const result = await fetch(base + "/route/v1/driving/" + coords + query, {
+        headers: { "User-Agent": "MPV7-Dashboard (+https://mpv7.th.io.vn)" },
+        signal: AbortSignal.timeout(7000)
+      });
+      if (!result.ok) continue;
+      const { routes } = await result.json();
+      const route = routes?.[0];
+      if (!route || route.geometry?.type !== "LineString" || route.geometry.coordinates.length > 20000) continue;
+      const steps = route.legs.flatMap((leg) => leg.steps.map((step) => ({
+        name: step.name, distance: step.distance, duration: step.duration,
+        type: step.maneuver.type, modifier: step.maneuver.modifier,
+        exit: step.maneuver.exit, location: step.maneuver.location, path: step.geometry.coordinates
+      })));
+      return { status: 200, payload: { path: route.geometry.coordinates, distance: route.distance, duration: route.duration, steps } };
+    } catch {
+      // Retry with the second router.
+    }
+  }
+  return { status: 503, payload: { error: "Chưa lấy được tuyến đường. Bạn có thể mở Google Maps để chỉ đường." } };
 }

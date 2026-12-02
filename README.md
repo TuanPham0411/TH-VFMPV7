@@ -102,3 +102,20 @@ Nút mặt trời hoặc mặt trăng trên thanh trên cùng đổi nhanh Ngày
 cho Điện thoại và Xe. Chọn khung mẫu hoặc điền kích thước theo CSS px. Trang
 giới hạn khung theo cửa sổ thực tế và co đều các thành phần để vừa khung. Ảnh
 nền Ngày/Đêm cũng được giới hạn theo đúng khung đang dùng.
+
+Nguồn đường bộ công khai là dữ liệu [OpenStreetMap](https://www.openstreetmap.org/copyright),
+bao gồm mạng đường ở Việt Nam. Máy chủ tự nạp lại vùng quanh vị trí GPS khi
+bản lưu hết hạn. Trường thiếu dữ liệu hiện **Chưa rõ** hoặc **Chưa ghi nhận**.
+Camera là các điểm đã được gắn nhãn trên bản đồ, trong phạm vi 210 m quanh GPS.
+Ảnh camera lấy từ bộ [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji).
+
+Tab **Trạm sạc** lọc các trạm có tên, thương hiệu, đơn vị vận hành hoặc
+mạng VinFast / V-GREEN trên OpenStreetMap trong bán kính 15 km, rồi sắp xếp
+theo khoảng cách đường chim bay từ GPS. Chọn **Dẫn đường GPS** để xem bản đồ 2D, tuyến ô tô, hướng rẽ kế tiếp,
+khoảng cách và thời gian còn lại. Tuyến dùng OSRM, còn nền bản đồ dùng
+OpenStreetMap. Nút **GPS** chuyển giữa bám theo xe và xem toàn tuyến, nút **Giọng
+nói** dùng giọng tiếng Việt nếu thiết bị hỗ trợ. Khi xe đi chệch tuyến và GPS
+đủ chính xác, trang yêu cầu tính lại. Nút **Google Maps** mở chỉ đường tới tọa
+độ trạm khi cần dùng ứng dụng bản đồ ngoài. Địa chỉ, giờ mở cửa, số vị trí và thông số chỉ hiện theo
+thông tin đã được lập bản đồ. Dữ liệu không cung cấp trạng thái trụ trực tiếp.
+Ảnh tia sét và camera dùng theo giấy phép MIT của Microsoft Fluent Emoji.

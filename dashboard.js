@@ -1,4 +1,5 @@
 const area = document.getElementById("area");
+const roadArea = document.getElementById("road-area");
 const temperature = document.getElementById("temperature");
 const weather = document.getElementById("weather");
 const weatherArt = document.getElementById("weather-art");
@@ -58,6 +59,7 @@ window.addEventListener("gpsfix", async ({ detail: coords }) => {
   area.textContent = location
     ? [...new Set([location.locality || location.city, location.principalSubdivision, location.countryName].filter(Boolean))].join(", ") || "—"
     : "—";
+  roadArea.textContent = location?.locality || location?.city || location?.principalSubdivision || "Chưa rõ";
   conditionsStatus.textContent = current && location ? "Theo GPS" : "Chưa đủ dữ liệu khu vực.";
 });
 
@@ -66,6 +68,7 @@ window.addEventListener("gpsstop", () => {
   lastLookup = undefined;
   for (const field of [temperature, weather, area]) field.textContent = "—";
   weatherArt.hidden = true;
+  roadArea.textContent = "Chưa rõ";
   conditionsStatus.textContent = initialConditionsStatus;
 });
 
@@ -99,17 +102,28 @@ const youtubeTab = document.getElementById("youtube-tab");
 const dashboardView = document.getElementById("dashboard-view");
 const mediaView = document.getElementById("media");
 
-function showDashboardTab(showGps) {
-  window.dispatchEvent(new CustomEvent("mpv7tabchange", { detail: { showGps } }));
-  document.body.classList.toggle("media-tab", !showGps);
-  dashboardView.hidden = !showGps;
-  mediaView.hidden = showGps;
-  dashboardTab.toggleAttribute("aria-current", showGps);
-  youtubeTab.toggleAttribute("aria-current", !showGps);
+const chargingTab = document.getElementById("charging-tab");
+const chargingView = document.getElementById("charging-view");
+
+function showAppTab(tab) {
+  window.dispatchEvent(new CustomEvent("mpv7tabchange", { detail: { showGps: tab !== "youtube" } }));
+  document.body.classList.toggle("media-tab", tab === "youtube");
+  document.body.classList.toggle("charging-tab", tab === "charging");
+  dashboardView.hidden = tab !== "gps";
+  mediaView.hidden = tab !== "youtube";
+  chargingView.hidden = tab !== "charging";
+  dashboardTab.toggleAttribute("aria-current", tab === "gps");
+  youtubeTab.toggleAttribute("aria-current", tab === "youtube");
+  chargingTab.toggleAttribute("aria-current", tab === "charging");
 }
 
-dashboardTab.addEventListener("click", () => showDashboardTab(true));
-youtubeTab.addEventListener("click", () => showDashboardTab(false));
+function showDashboardTab(showGps) {
+  showAppTab(showGps ? "gps" : "youtube");
+}
+
+dashboardTab.addEventListener("click", () => showAppTab("gps"));
+youtubeTab.addEventListener("click", () => showAppTab("youtube"));
+chargingTab.addEventListener("click", () => showAppTab("charging"));
 
 const settings = document.getElementById("ui-settings");
 const settingsButton = document.getElementById("settings-button");

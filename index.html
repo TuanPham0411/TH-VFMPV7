@@ -677,6 +677,50 @@
     .art-edit { --atlas: url("/assets/road-3d.webp"); --tile-x: 1; --tile-y: 3; }
     .art-trash { --atlas: url("/assets/road-3d.webp"); --tile-x: 2; --tile-y: 3; }
     .art-limit { --atlas: url("/assets/road-3d.webp"); --tile-x: 3; --tile-y: 3; }
+    .art-camera { background: url("/assets/road-camera.png") center / 78% auto no-repeat; }
+    .topbar, .toolbar, .library-toolbar, .player-tools, .queue-nav { align-items: center; }
+    .tabs.segmented button { display: grid; place-items: center; }
+    .mode-switch { display: grid; place-items: center; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: .25rem; gap: 0; }
+    .mode-switch .mode-thumb { width: calc(50% - .25rem); }
+    .mode-switch[aria-checked="true"] .mode-thumb { transform: translateX(100%); }
+    .limit-sign::before { transform: translate(-50%, -50%); }
+    #library { display: grid; gap: .65rem; }
+    #library > * + * { margin-top: 0; }
+    .library-toolbar { gap: .5rem; min-width: 0; }
+    #search-form { border-top: 1px solid var(--edge); gap: .5rem; padding-top: .65rem; }
+    #search-form input { min-width: 0; }
+    .media-tab .player-tools { gap: .45rem; }
+    .media-tab.has-player .playback { row-gap: .55rem; }
+    .media-tab #media { padding: .8rem; }
+    #road-info { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .32rem; margin: .4rem 0; }
+    #road-info .metric { padding: .25rem .4rem; }
+    #road-info dd { font-size: .76rem; }
+    main[data-frame-layout="compact"] #road-info { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    main[data-frame-layout="compact"] .library-toolbar { gap: .25rem; }
+    .art-charge { background: url("/assets/charge-3d.png") center / 78% auto no-repeat; }
+    .charge-panel, #charging-result { display: grid; gap: .65rem; min-width: 0; }
+    .charge-panel h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+    .station-data { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .35rem; }
+    .station-actions { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+    #station-directions { margin-right: auto; display: inline-grid; place-items: center; min-height: 44px;
+      padding: .35rem .75rem; border-radius: .65rem; color: var(--accent-ink); background: var(--accent); text-decoration: none; font-weight: 700; }
+    #station-distance { white-space: nowrap; color: var(--accent); }
+    .station-actions button { display: grid; place-items: center; min-width: 44px; padding: 0; }
+    .charging-tab .playback { display: none; }
+    .car-mode.charging-tab.has-player:not(.media-tab) .content, .charging-tab.has-player:not(.media-tab) .content { grid-template-columns: minmax(0, 1fr); }
+    #charging-map { position: relative; height: clamp(150px, 31vh, 320px); isolation: isolate; overflow: hidden; border-radius: .85rem; background: var(--raised); }
+    #charging-tiles, #charging-route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #charging-tiles img { position: absolute; width: 256px; height: 256px; max-width: none; }
+    .charging-zoom { position: absolute; right: .45rem; top: .45rem; display: grid; gap: .22rem; }
+    .charging-zoom button { min-width: 44px; }
+    .charging-attribution { position: absolute; bottom: 0; left: 0; background: #fff; color: #243044; padding-inline: .25rem; font-size: .7rem; }
+    #charging-guidance { display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr) auto; gap: .55rem; background: var(--raised); padding: .45rem; border-radius: .65rem; }
+    .guidance-actions { display: flex; gap: .35rem; flex-wrap: wrap; }
+    #voice-guidance[aria-pressed="true"] { color: var(--accent); }
+    #charging-turn-icon { color: var(--accent); font-size: 1.8rem; line-height: 1; }
+    #charging-turn { display: block; overflow-wrap: anywhere; }
+    #charging-alert { color: var(--accent); }
+    #start-guidance { margin-right: .25rem; }
   </style>
 </head>
 <body>
@@ -699,6 +743,7 @@
       <nav class="tabs segmented" aria-label="Nội dung">
         <button type="button" id="dashboard-tab" aria-label="Bảng GPS" title="Bảng GPS" aria-controls="dashboard-view" aria-current="true"><span class="art-icon art-gps" aria-hidden="true"></span></button>
         <button type="button" id="youtube-tab" aria-label="YouTube &amp; playlist" title="YouTube &amp; playlist" aria-controls="media"><span class="art-icon art-youtube" aria-hidden="true"></span></button>
+        <button type="button" id="charging-tab" aria-label="Trạm sạc VinFast" title="Trạm sạc VinFast" aria-controls="charging-view"><span class="art-icon art-charge" aria-hidden="true"></span></button>
       </nav>
       <button type="button" id="mode-switch" class="mode-switch secondary" role="switch" aria-label="Chế độ màn hình xe" aria-checked="false">
         <span class="mode-thumb" aria-hidden="true"></span>
@@ -713,9 +758,17 @@
             <div class="speed"><span id="speed">—</span> <small>km/h</small></div>
             <div class="road-limit" aria-label="Giới hạn tốc độ theo bản đồ">
               <span class="limit-sign" id="road-limit">—</span>
-              <span class="muted" id="road-status">Chưa rõ giới hạn</span>
+              <span class="muted" id="road-status">Tối đa · chưa rõ</span>
             </div>
           </div>
+          <dl id="road-info" aria-label="Thông tin đường bộ theo OpenStreetMap">
+            <div class="metric"><dt>Tên đường</dt><dd>Chưa rõ</dd></div>
+            <div class="metric"><dt>Tốc độ tối thiểu</dt><dd>Chưa rõ</dd></div>
+            <div class="metric"><dt>Chiều đường</dt><dd>Chưa rõ</dd></div>
+            <div class="metric" title="Bên trái/phải theo hướng đường trong dữ liệu OpenStreetMap"><dt>Dừng / đỗ</dt><dd>Chưa rõ</dd></div>
+            <div class="metric"><dt>Camera trong 210 m</dt><dd>Chưa ghi nhận</dd></div>
+            <div class="metric"><dt>Khu vực</dt><dd id="road-area">Chưa rõ</dd></div>
+          </dl>
           <div class="road-reminders" id="road-signs" aria-label="Điểm giao thông gần vị trí hiện tại"></div>
           <p class="muted" id="speed-source">Chưa có dữ liệu tốc độ</p>
           <div class="speed-controls">
@@ -753,6 +806,47 @@
           </div>
         </section>
       </div>
+      <section class="panel charge-panel" id="charging-view" aria-labelledby="charging-title" hidden>
+        <div class="panel-heading">
+          <h2 class="panel-title" id="charging-title"><span class="art-icon art-charge" aria-hidden="true"></span>Trạm sạc VinFast / V-GREEN</h2>
+          <button id="find-charging" type="button">Tìm gần đây</button>
+        </div>
+        <p id="charging-status" class="muted" role="status">Bật GPS rồi bấm Tìm gần đây.</p>
+        <div id="charging-map-wrap">
+          <div id="charging-map" aria-label="Bản đồ 2D trạm sạc và tuyến đường">
+            <div id="charging-tiles" aria-hidden="true"></div>
+            <canvas id="charging-route" aria-hidden="true"></canvas>
+            <div class="charging-zoom">
+              <button id="charging-zoom-in" type="button" aria-label="Phóng to bản đồ">+</button>
+              <button id="charging-zoom-out" type="button" aria-label="Thu nhỏ bản đồ">−</button>
+              <button id="charging-follow" type="button" aria-label="Đổi chế độ bám GPS hoặc xem cả tuyến" aria-pressed="false">GPS</button>
+            </div>
+            <a class="charging-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
+          </div>
+        </div>
+        <div id="charging-guidance" hidden>
+          <span id="charging-turn-icon" aria-hidden="true">↑</span>
+          <div><strong id="charging-turn"></strong><p id="charging-trip" class="muted"></p></div>
+          <div class="guidance-actions">
+            <button id="voice-guidance" class="secondary" type="button" aria-pressed="false">Giọng nói</button>
+            <button id="stop-guidance" class="secondary" type="button">Dừng</button>
+          </div>
+        </div>
+        <p id="charging-alert" class="muted" role="status" hidden></p>
+        <div id="charging-result" hidden>
+          <div class="panel-heading"><h3 id="station-title"></h3><strong id="station-distance"></strong></div>
+          <dl class="station-data" id="station-data"></dl>
+          <div class="station-actions">
+            <button id="start-guidance" type="button">Dẫn đường GPS</button>
+            <a id="station-directions" class="secondary" target="_blank" rel="noopener noreferrer">Google Maps</a>
+            <button id="station-back" class="secondary" type="button" aria-label="Trạm trước"><span class="art-icon art-previous" aria-hidden="true"></span></button>
+            <span id="station-index" class="muted"></span>
+            <button id="station-next" class="secondary" type="button" aria-label="Trạm tiếp theo"><span class="art-icon art-next" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <p class="muted">Tra cứu theo bản đồ công khai. Kiểm tra tình trạng trụ trong V-GREEN trước khi đi.</p>
+        <a href="https://vgreen.net/" target="_blank" rel="noopener noreferrer">Thông tin V-GREEN</a>
+      </section>
       <section class="panel" id="media" aria-label="YouTube và danh sách phát" hidden>
         <div class="media-account">
           <p id="account" class="muted" hidden></p>
@@ -862,5 +956,6 @@
   <script data-cfasync="false" src="dashboard.js"></script>
   <script data-cfasync="false" src="playlist.js"></script>
   <script data-cfasync="false" src="road.js"></script>
+  <script data-cfasync="false" src="charging.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { OAuth2Client } from "google-auth-library";
-import { createRoadLookup } from "./roads.mjs";
+import { createChargingLookup, createRoadLookup, lookupChargingRoute } from "./roads.mjs";
 
 const clientId = process.env.GOOGLE_CLIENT_ID || "";
 const youtubeKey = process.env.YOUTUBE_API_KEY || "";
@@ -55,6 +55,7 @@ if (db.prepare("PRAGMA user_version").get().user_version === 0) {
 }
 
 const lookupRoads = createRoadLookup(db);
+const lookupCharging = createChargingLookup(db);
 
 const hash = (token) => createHash("sha256").update(token).digest("hex");
 const now = () => Math.floor(Date.now() / 1000);
@@ -93,8 +94,14 @@ async function handle(request, response) {
     return reply(response, 403, { error: "Yêu cầu không hợp lệ." });
   }
 
-  if (method === "GET" && url === "/api/roads") {
-    const result = await lookupRoads(path.searchParams.get("lat"), path.searchParams.get("lon"));
+  if (method === "GET" && url === "/api/charging-route") {
+    const result = await lookupChargingRoute(path.searchParams);
+    return reply(response, result.status, result.payload);
+  }
+
+  if (method === "GET" && (url === "/api/roads" || url === "/api/charging")) {
+    const lookup = url === "/api/roads" ? lookupRoads : lookupCharging;
+    const result = await lookup(path.searchParams.get("lat"), path.searchParams.get("lon"));
     return reply(response, result.status, result.payload);
   }
 

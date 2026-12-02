@@ -59,10 +59,22 @@ jobs:
             road_detail=$(docker compose --project-name th-vfmpv7 logs --tail=12 api | sed -n 's/.*Road data upstream: //p' | paste -sd '|' -)
             echo "::warning title=Road data::OpenStreetMap data could not be verified: ${road_detail:-no upstream error was logged}."
           fi
+          if charge_data=$(docker compose --project-name th-vfmpv7 exec -T web wget -T 27 -Y off -qO- --header 'Host: mpv7.th.io.vn' 'http://127.0.0.1/api/charging?lat=10.77&lon=106.69') &&
+             grep -Fq '"stations":[{' <<< "$charge_data"; then
+            echo "::notice title=Charging data::The deployed server returned mapped VinFast or V-GREEN charging stations."
+          else
+            echo "::warning title=Charging data::No matching charging stations could be verified near the production test coordinates."
+          fi
+          if route_data=$(docker compose --project-name th-vfmpv7 exec -T web wget -T 17 -Y off -qO- --header 'Host: mpv7.th.io.vn' 'http://127.0.0.1/api/charging-route?from=106.69%2C10.77&to=106.697%2C10.773') &&
+             grep -Fq '"steps":[{' <<< "$route_data"; then
+            echo "::notice title=GPS routing::The deployed server returned a route with turn instructions."
+          else
+            echo "::warning title=GPS routing::Live routing could not be verified from the deployed server."
+          fi
           if public_page=$(curl -fsS --retry 2 --max-time 10 https://mpv7.th.io.vn/) &&
              grep -Fq 'id="account-button"' <<< "$public_page" &&
              grep -Fq 'id="road-limit"' <<< "$public_page" &&
-             grep -Fq 'id="frame-preset"' <<< "$public_page" &&
+             grep -Fq 'id="charging-tab"' <<< "$public_page" &&
              curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/controls-3d.webp -o /dev/null &&
              curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/road-3d.webp -o /dev/null &&
              curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/vinfast.png -o /dev/null; then

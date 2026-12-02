@@ -7,6 +7,7 @@ const weatherView = document.getElementById("weather-view");
 const roadMap = document.getElementById("road-map");
 const roadName = document.getElementById("road-name");
 const roadDetails = document.getElementById("road-details");
+const roadInfoFields = Array.from(document.querySelectorAll("#road-info dd:not(#road-area)"));
 const roadUpdated = document.getElementById("road-updated");
 const speedPanel = document.querySelector(".speed-panel");
 const hazards = {
@@ -27,7 +28,9 @@ const hazards = {
   gate: ["yield", "Cổng chắn"],
   lift_gate: ["yield", "Rào chắn"],
   toll_booth: ["map", "Trạm thu phí"],
-  construction: ["works", "Đường đang thi công"]
+  construction: ["works", "Đường đang thi công"],
+  speed_camera: ["camera", "Camera tốc độ"],
+  traffic_camera: ["camera", "Camera giao thông"]
 };
 let roadData = null;
 let roadRequest;
@@ -56,7 +59,7 @@ function matchSegment(a, b, fix) {
   return { distance, angle };
 }
 
-function findRoadLimit(ways, fix) {
+function findRoad(ways, fix) {
   if (fix.accuracy > 20) return null;
   const maxDistance = Math.max(9, Math.min(18, fix.accuracy + 5));
   const candidates = [];
@@ -70,29 +73,35 @@ function findRoadLimit(ways, fix) {
     }
     if (nearest.distance > maxDistance) continue;
     const { maxspeed, "maxspeed:forward": forward, "maxspeed:backward": backward } = way.tags;
-    const value = nearest.angle === null
+    const value = way.tags["maxspeed:conditional"] ? null : nearest.angle === null
       ? (forward || backward ? (forward === backward ? forward : undefined) : maxspeed)
       : ((nearest.angle < 90 ? forward : backward) || maxspeed);
     const valid = /^\d{1,3}$/.test(value || "") && Number(value) >= 5 && Number(value) <= 150;
-    candidates.push({ distance: nearest.distance, limit: valid ? Number(value) : null, name: way.tags.name || way.tags.ref });
+    candidates.push({ distance: nearest.distance, limit: valid ? Number(value) : null, name: way.tags.name || way.tags.ref, tags: way.tags });
   }
   candidates.sort((a, b) => a.distance - b.distance);
   const closest = candidates[0];
-  if (!closest || candidates.some((item) => item.distance - closest.distance < Math.max(8, fix.accuracy) &&
-      item.limit !== closest.limit)) return null;
-  return closest;
+  if (!closest) return null;
+  const alternatives = candidates.filter((item) => item.distance - closest.distance < Math.max(8, fix.accuracy));
+  return {
+    ...closest,
+    limit: alternatives.some((item) => item.limit !== closest.limit) ? null : closest.limit,
+    name: alternatives.some((item) => item.name !== closest.name) ? null : closest.name,
+    tags: alternatives.every((item) => item === closest) ? closest.tags : null
+  };
 }
 
 function renderRoad(fix) {
   const nearby = roadData && Date.now() - roadData.time < 300000 && distanceMeters(roadData.center, fix) < roadData.radius;
-  const match = nearby ? findRoadLimit(roadData.ways.filter((way) => way.tags.highway !== "construction"), fix) : null;
+  const match = nearby ? findRoad(roadData.ways.filter((way) => way.tags.highway !== "construction"), fix) : null;
   const limit = match?.limit ?? null;
   roadLimit.textContent = limit ?? "—";
   const over = limit !== null && Number.isFinite(fix.speed) && fix.speed * 3.6 > limit + 3;
-  roadStatus.textContent = over ? "! Vượt mức OSM" : limit ? "Giới hạn theo OSM" : "Chưa rõ giới hạn";
+  roadStatus.textContent = over ? "! Vượt mức OSM" : limit ? "Tối đa · km/h" : "Tối đa · chưa rõ";
   speedPanel.classList.toggle("over-limit", over);
   roadSigns.replaceChildren();
   const closest = nearby && fix.accuracy <= 30 ? nearbyAlerts(roadData, fix) : [];
+  renderRoadInfo(match, closest);
   if (!roadMapView.hidden) renderRoadMap(fix, nearby ? roadData : null, match, closest);
   for (const { icon, distance } of closest.slice(0, 2)) {
     const chip = document.createElement("span");
@@ -108,12 +117,54 @@ function renderRoad(fix) {
 }
 
 function roadAlert(tags) {
+  if (tags.man_made === "surveillance" && tags["surveillance:zone"] === "traffic" &&
+      tags["surveillance:type"] === "camera") return hazards.traffic_camera;
   if (tags.level_crossing) return hazards.level_crossing;
   const named = hazards[tags.hazard] || hazards[tags.traffic_calming] || hazards[tags.highway] ||
     hazards[tags.traffic_sign] || hazards[tags.junction] || hazards[tags.barrier];
   if (named) return named;
   const code = tags.traffic_sign?.split(";")[0].trim();
   return code ? ["yield", "Biển " + code] : null;
+}
+
+function parkingFor(tags, side) {
+  const prefix = "parking:" + side + ":restriction";
+  const legacy = "parking:condition:" + side;
+  if (tags[prefix + ":conditional"] || tags[legacy + ":conditional"]) return "Theo điều kiện";
+  const value = tags[prefix] || tags[legacy];
+  if (value === "no_stopping") return "Cấm dừng/đỗ";
+  if (value === "no_parking") return "Cấm đỗ";
+  return "";
+}
+
+function parkingStatus(tags) {
+  if (!tags) return "Chưa rõ";
+  const left = parkingFor(tags, "left");
+  const right = parkingFor(tags, "right");
+  const both = parkingFor(tags, "both");
+  if (!left && !right) return both || "Chưa rõ";
+  return left === right ? left : [(left || both) && "Trái: " + (left || both), (right || both) && "Phải: " + (right || both)].filter(Boolean).join(" · ");
+}
+
+function renderRoadInfo(match, alerts = []) {
+  const tags = match?.tags;
+  const oneWay = tags?.oneway;
+  const direction = !tags || tags["oneway:conditional"] ? "Chưa rõ" :
+    ["yes", "1", "true", "-1"].includes(oneWay) || (!oneWay && tags.junction === "roundabout") ? "Một chiều" :
+      ["no", "0", "false"].includes(oneWay) ? "Hai chiều" : "Chưa rõ";
+  const lanes = /^\d{1,2}$/.test(tags?.lanes || "") ? " · " + tags.lanes + " làn" : "";
+  const minimum = /^\d{1,3}$/.test(tags?.minspeed || "") ? tags.minspeed + " km/h" : "Chưa rõ";
+  const camera = alerts.find(({ icon }) => icon[0] === "camera");
+  const info = [
+    match?.name || "Chưa rõ",
+    minimum,
+    direction + lanes,
+    parkingStatus(tags),
+    camera ? "Đã ghi nhận · " + Math.ceil(camera.distance / 10) * 10 + " m" : "Chưa ghi nhận"
+  ];
+  for (const [index, field] of roadInfoFields.entries()) {
+    if (field.textContent !== info[index]) field.textContent = info[index];
+  }
 }
 
 function nearbyAlerts(data, fix) {
@@ -226,9 +277,10 @@ function clearRoad() {
   roadRequest = undefined;
   latestRoadFix = undefined;
   roadLimit.textContent = "—";
-  roadStatus.textContent = "Chưa rõ giới hạn";
+  roadStatus.textContent = "Tối đa · chưa rõ";
   roadSigns.replaceChildren();
   speedPanel.classList.remove("over-limit");
+  renderRoadInfo(null);
   if (!roadMapView.hidden) renderRoadMap();
 }
 window.addEventListener("gpsstop", clearRoad);
