@@ -105,3 +105,30 @@ function showDashboardTab(showGps) {
 
 dashboardTab.addEventListener("click", () => showDashboardTab(true));
 youtubeTab.addEventListener("click", () => showDashboardTab(false));
+
+const themeButton = document.getElementById("theme-button");
+const themePreference = "mpv7-color-theme";
+
+function applyTheme(theme) {
+  const light = theme === "light";
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  themeButton.setAttribute("aria-pressed", String(light));
+  themeButton.querySelector(".icon").textContent = light ? "☾" : "☼";
+  document.querySelector('meta[name="theme-color"]').content = light ? "#eaf3f7" : "#080f1b";
+}
+
+themeButton.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  applyTheme(theme);
+  try {
+    localStorage.setItem(themePreference, theme);
+  } catch {
+    // The theme is still applied when browser storage is unavailable.
+  }
+});
+
+try {
+  applyTheme(localStorage.getItem(themePreference));
+} catch {
+  applyTheme("dark");
+}

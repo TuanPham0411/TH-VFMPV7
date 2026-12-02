@@ -5,3 +5,6 @@
 !gps.js
 !dashboard.js
 !playlist.js
+!assets/
+!assets/*.png
+!assets/*.webp

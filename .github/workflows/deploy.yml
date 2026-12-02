@@ -36,6 +36,7 @@ jobs:
           page=$(docker compose --project-name th-vfmpv7 exec -T web wget -Y off -qO- --header 'Host: mpv7.th.io.vn' http://127.0.0.1/)
           grep -Fq 'id="account-button"' <<< "$page"
           grep -Fq 'function showDashboardTab' <<< "$page"
+          grep -Fq 'id="theme-button"' <<< "$page"
           session=$(docker compose --project-name th-vfmpv7 exec -T web wget -Y off -qO- --header 'Host: mpv7.th.io.vn' http://127.0.0.1/api/session)
           if grep -Fq '"clientId":""' <<< "$session"; then
             echo "::warning title=Google Sign-In::GOOGLE_CLIENT_ID is missing on the deployed server."
@@ -44,7 +45,9 @@ jobs:
           fi
           if public_page=$(curl -fsS --retry 2 --max-time 10 https://mpv7.th.io.vn/) &&
              grep -Fq 'id="account-button"' <<< "$public_page" &&
-             grep -Fq 'function showDashboardTab' <<< "$public_page"; then
+             grep -Fq 'id="theme-button"' <<< "$public_page" &&
+             curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/drive-night.webp -o /dev/null &&
+             curl -fsS --max-time 10 https://mpv7.th.io.vn/assets/vinfast.png -o /dev/null; then
             echo "::notice title=Public page::The updated page is served by mpv7.th.io.vn."
           else
             echo "::warning title=Public page::The updated page could not be verified through the public hostname."

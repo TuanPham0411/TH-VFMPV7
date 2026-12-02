@@ -3,143 +3,351 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101922">
-  <title>GPS và tốc độ</title>
+  <meta name="theme-color" content="#080f1b">
+  <title>MPV7 · GPS và tốc độ</title>
   <style>
+    :root {
+      color-scheme: dark;
+      --page: #080f1b;
+      --surface: #0e1a2b;
+      --raised: #16263b;
+      --edge: #263b51;
+      --text: #f0f5fb;
+      --muted: #afc0d4;
+      --accent: #85f0ca;
+      --accent-ink: #09251f;
+      --focus: #c7ffe9;
+      --shadow: 0 14px 38px #02081065;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page: #eaf3f7;
+      --surface: #f8fcfe;
+      --raised: #e8f1f6;
+      --edge: #ccdce6;
+      --text: #12283c;
+      --muted: #4d667b;
+      --accent: #176b56;
+      --accent-ink: #fff;
+      --focus: #176b56;
+      --shadow: 0 14px 38px #264b5e19;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #101922; color: #f3f8fc; font: 1rem system-ui, sans-serif; }
-    main { max-width: 64rem; margin: auto; padding: max(.8rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) max(.8rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left)); }
-    h1 { margin: 0; font-size: 1.5rem; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
-    .modes { display: flex; gap: .35rem; }
-    .modes button[aria-pressed="false"] { background: #192734; color: #f3f8fc; border: 1px solid #506577; }
-    .car-mode main { max-width: 76rem; }
-    .car-mode .panel { font-size: 1.1rem; }
-    .car-mode .speed { font-size: clamp(4.5rem, 18vw, 9rem); line-height: 1.05; }
-    .car-mode .speed small { font-size: 1.35rem; }
-    .car-mode #tracking { min-height: 52px; }
-    h2 { margin: 0 0 .8rem; font-size: 1.1rem; }
-    .dashboard { display: grid; gap: 1rem; }
-    .panel { min-width: 0; padding: 1.25rem; border: 1px solid #364858; border-radius: 1rem; background: #192734; }
-    .speed { margin: .2rem 0 .5rem; color: #86f1d2; font-size: clamp(3rem, 12vw, 5rem); font-weight: 700; font-variant-numeric: tabular-nums; }
-    .speed small { font-size: 1.05rem; }
-    button, input { min-height: 44px; border-radius: .6rem; padding: .55rem .75rem; font: inherit; }
-    button { border: 0; background: #86f1d2; color: #10251e; font-weight: 700; cursor: pointer; }
-    button:disabled { opacity: .5; }
-    .secondary, input { border: 1px solid #506577; background: #101922; color: inherit; }
-    p { line-height: 1.45; }
-    .muted { color: #c2d0dc; font-size: .875rem; }
-    #status { margin-bottom: 0; }
-    dl { display: grid; grid-template-columns: auto 1fr; gap: .75rem; }
-    dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-    .metrics { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: baseline; }
-    #temperature { color: #86f1d2; font-size: 1.6rem; font-weight: 700; }
-    a { color: #86f1d2; }
-    .tabs { display: flex; gap: .4rem; margin-bottom: .75rem; }
-    .tabs [aria-current] { background: #86f1d2; color: #10251e; }
-    #area, #speed-source, #conditions-status { margin: .4rem 0; }
-    #player { margin-top: .75rem; }
-    #player:empty { display: none; }
-    #player iframe { min-height: 200px; margin: 0; }
-    body:not(.media-tab) #player { max-width: 22rem; }
-    .media-tab #player { max-width: 48rem; }
-    #stop-video { margin-top: .5rem; }
-    #youtube-link { display: inline-block; margin-top: .6rem; }
-    #media > :last-child { margin-bottom: 0; }
-    form { display: grid; gap: .5rem; margin-top: 1rem; }
-    input { width: 100%; }
-    ol { display: grid; gap: .5rem; padding: 0; list-style: none; }
-    li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--page);
+      font: 500 1rem/1.4 system-ui, -apple-system, sans-serif;
+    }
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(180deg, #080f1b38 0%, #080f1ba0 60%, #080f1b 100%),
+        radial-gradient(ellipse at 14% 6%, #174d543f, transparent 55%),
+        url("/assets/drive-night.webp") center 58% / cover;
+    }
+    [data-theme="light"] .backdrop {
+      background:
+        linear-gradient(180deg, #eaf3f7a0, #eaf3f7 95%),
+        url("/assets/drive-night.webp") center 58% / cover;
+    }
+    main {
+      max-width: 71rem;
+      margin: auto;
+      padding:
+        max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+        max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+    .topbar, .toolbar, .brand, .top-actions, .panel-title, .speed-controls, .media-account {
+      display: flex;
+      align-items: center;
+    }
+    .topbar, .toolbar { justify-content: space-between; gap: .65rem; }
+    .topbar { margin-bottom: 1rem; }
+    .toolbar { margin-bottom: .85rem; }
+    .brand { min-width: 0; gap: .65rem; }
+    .brand-mark {
+      display: grid;
+      width: 2.75rem;
+      height: 2.75rem;
+      flex: none;
+      place-items: center;
+      border: 1px solid var(--edge);
+      border-radius: .85rem;
+      background: #101d2c;
+    }
+    .brand img { width: 1.75rem; height: 1.75rem; object-fit: contain; }
+    h1, h2, p, dl { margin: 0; }
+    h1 { font-size: clamp(1.15rem, 2.2vw, 1.65rem); letter-spacing: -.045em; white-space: nowrap; }
+    h2 { font-size: 1rem; letter-spacing: -.015em; }
+    .top-actions { flex: none; gap: .45rem; }
+    button, input {
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: .65rem;
+      padding: .52rem .8rem;
+      font: inherit;
+    }
+    button {
+      color: var(--accent-ink);
+      background: var(--accent);
+      font-weight: 710;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: .55; cursor: default; }
+    .secondary, input { color: var(--text); background: var(--raised); border-color: var(--edge); }
+    .icon-button { display: grid; min-width: 44px; padding: 0; place-items: center; }
+    .icon { display: inline-grid; width: 1.2em; height: 1.2em; flex: none; place-items: center; line-height: 1; font-weight: 750; }
+    #theme-button .icon { font-size: 1.2rem; }
+    .icon-play::before {
+      width: 0;
+      height: 0;
+      border-block: .33em solid transparent;
+      border-left: .52em solid currentColor;
+      content: "";
+    }
+    .segmented {
+      display: flex;
+      min-width: 0;
+      gap: .25rem;
+      padding: .22rem;
+      border: 1px solid var(--edge);
+      border-radius: .85rem;
+      background: var(--surface);
+    }
+    .segmented button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .43rem;
+      padding-inline: .7rem;
+      white-space: nowrap;
+      color: var(--muted);
+      background: transparent;
+      font-size: .86rem;
+    }
+    .tabs [aria-current], .modes button[aria-pressed="true"] {
+      color: var(--text);
+      border-color: var(--edge);
+      background: var(--raised);
+    }
+    .tabs [aria-current] .icon, .modes button[aria-pressed="true"] .icon { color: var(--accent); }
+    .content, .dashboard { display: grid; gap: .85rem; }
+    .panel {
+      min-width: 0;
+      padding: clamp(.85rem, 2.2vw, 1.35rem);
+      border: 1px solid var(--edge);
+      border-radius: 1rem;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .panel-title { gap: .55rem; }
+    .panel-title .icon { color: var(--accent); font-size: 1.15rem; }
+    .speed-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 15rem;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 88% 25%, #427d7a25, transparent 62%),
+        var(--surface);
+    }
+    .speed-panel::before {
+      position: absolute;
+      top: -8.5rem;
+      right: -6rem;
+      width: 22rem;
+      aspect-ratio: 1;
+      border: 1px solid var(--edge);
+      border-radius: 50%;
+      box-shadow: 0 0 0 1.15rem #799eaa15, 0 0 0 2.3rem #799eaa10;
+      pointer-events: none;
+      content: "";
+    }
+    .speed-panel > * { position: relative; }
+    .speed {
+      display: flex;
+      align-items: baseline;
+      gap: .65rem;
+      margin-block: .4rem .2rem;
+      color: var(--accent);
+      font-size: clamp(4rem, 10vw, 7.25rem);
+      font-weight: 760;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.02;
+      letter-spacing: -.085em;
+    }
+    .speed small { color: var(--muted); font-size: 1.05rem; font-weight: 670; letter-spacing: 0; }
+    .speed-controls { gap: .8rem; flex-wrap: wrap; margin-top: auto; padding-top: .8rem; }
+    #tracking { min-width: 7rem; }
+    #tracking::before {
+      display: inline-block;
+      width: .8em;
+      height: .8em;
+      margin-right: .5em;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+      background: radial-gradient(circle, currentColor 0 23%, transparent 28%);
+      content: "";
+    }
+    #status { flex: 1 1 10rem; }
+    .muted { color: var(--muted); font-size: .83rem; }
+    #speed-source { max-width: 26rem; }
+    .conditions-panel { display: grid; align-content: start; gap: .65rem; }
+    .weather-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; }
+    #area { overflow-wrap: anywhere; font-size: 1.12rem; font-weight: 680; }
+    .metrics { display: flex; align-items: baseline; gap: .5rem; }
+    #temperature { color: var(--accent); font-size: 1.65rem; font-weight: 760; white-space: nowrap; }
+    #weather { color: var(--muted); font-size: .85rem; }
+    dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .4rem; }
+    .metric {
+      min-width: 0;
+      padding: .48rem .65rem;
+      background: var(--raised);
+      border-radius: .65rem;
+    }
+    dt { color: var(--muted); font-size: .75rem; }
+    dd { margin: .12rem 0 0; font-size: .88rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    a { color: var(--accent); text-underline-offset: .18em; }
+    #map, #youtube-link { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-size: .86rem; font-weight: 680; }
+    .media-account { flex-wrap: wrap; gap: .55rem; min-width: 0; }
+    #media > * + * { margin-top: .65rem; }
+    #login-status, #playlist-status, #player-status { overflow-wrap: anywhere; }
+    form { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: .55rem; }
+    form label { color: var(--muted); font-size: .82rem; }
+    input { width: 100%; margin-top: .2rem; font-size: 1rem; }
+    ol { display: grid; gap: .4rem; padding: 0; list-style: none; }
+    ol:empty { display: none; }
+    li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
     li button { overflow-wrap: anywhere; }
-    iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: .6rem; margin-top: 1rem; }
-    :focus-visible { outline: 3px solid #b9f4ff; outline-offset: 3px; }
+    li button:first-child { text-align: left; }
+    .playback { display: none; }
+    .has-player .playback { display: block; }
+    .media-tab .playback { order: -1; }
+    #player iframe {
+      display: block;
+      width: 100%;
+      min-height: 200px;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      border-radius: .65rem;
+      background: #000;
+    }
+    #stop-video, #player-status { margin-top: .5rem; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
     [hidden] { display: none !important; }
-    @media (min-width: 42rem) {
-      .dashboard { grid-template-columns: 1fr 1fr; }
-      form { grid-template-columns: 1fr 1fr auto; align-items: end; }
+    @media (min-width: 43rem) {
+      .dashboard { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+      form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+      .media-tab.has-player .content { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+      .media-tab.has-player form { grid-template-columns: minmax(0, 1fr); }
     }
-    @media (max-width: 32rem) {
-      header { gap: .4rem; margin-bottom: .6rem; }
-      h1 { font-size: 1.2rem; }
-      .modes button { font-size: .875rem; padding-inline: .55rem; }
-      .dashboard { gap: .6rem; }
-      .panel { padding: .85rem; }
-      .speed { font-size: 4rem; line-height: 1.05; }
-      dl { margin: .65rem 0; gap: .45rem; }
-    }
-    @media (min-width: 42rem) and (orientation: landscape) {
-      .car-mode .dashboard { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
-      .car-mode .speed { font-size: clamp(4rem, 17vh, 8rem); }
-      .car-mode header { margin-bottom: .6rem; }
-      .car-mode .panel { padding: .9rem; }
-      .car-mode.has-player:not(.media-tab) main {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(200px, 30%);
-        gap: .65rem;
+    @media (min-width: 51rem) and (orientation: landscape) {
+      .car-mode main { max-width: 78rem; }
+      .car-mode .speed { font-size: clamp(5rem, 15vh, 8.5rem); }
+      .car-mode .speed-panel { min-height: 17rem; }
+      .car-mode .segmented button, .car-mode #tracking { min-height: 48px; }
+      .car-mode.has-player:not(.media-tab) .content {
+        grid-template-columns: minmax(0, 1fr) minmax(230px, 28%);
         align-items: start;
       }
-      .car-mode.has-player:not(.media-tab) :is(header, .tabs) { grid-column: 1 / -1; margin-bottom: 0; }
-      .car-mode.has-player:not(.media-tab) #player { margin-top: 0; }
-      .car-mode.has-player:not(.media-tab) :is(#stop-video, #player-status) { grid-column: 2; justify-self: start; }
-      dl { gap: .45rem; }
+    }
+    @media (max-width: 42.9rem) {
+      .toolbar { flex-direction: column; align-items: stretch; gap: .45rem; }
+      .segmented button { flex: 1; }
+      .speed-panel { min-height: 0; }
+      .content, .dashboard { gap: .55rem; }
+      .topbar { margin-bottom: .65rem; }
+    }
+    @media (max-width: 24rem) {
+      main { padding-inline: .65rem; }
+      #account-button { max-width: 8.3rem; padding-inline: .4rem; font-size: .8rem; }
+      .top-actions { gap: .3rem; }
+      .brand { gap: .35rem; }
     }
   </style>
 </head>
 <body>
+  <div class="backdrop" aria-hidden="true"></div>
   <main>
-    <header>
-      <h1>GPS và tốc độ</h1>
-      <button type="button" id="account-button" class="secondary" aria-controls="media">Đăng nhập Google</button>
-      <div class="modes" role="group" aria-label="Chế độ giao diện">
-        <button type="button" id="phone-mode" aria-pressed="true">Điện thoại</button>
-        <button type="button" id="car-mode" aria-pressed="false">Màn hình xe</button>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"><img src="/assets/vinfast.png" alt="VinFast" width="28" height="28"></span>
+        <h1>MPV7</h1>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="theme-button" class="secondary icon-button" aria-label="Giao diện sáng" aria-pressed="false">
+          <span class="icon" aria-hidden="true">☼</span>
+        </button>
+        <button type="button" id="account-button" class="secondary" aria-controls="media">Đăng nhập Google</button>
       </div>
     </header>
-    <nav class="tabs" aria-label="Nội dung">
-      <button type="button" class="secondary" id="dashboard-tab" aria-controls="dashboard-view" aria-current="true">Bảng GPS</button>
-      <button type="button" class="secondary" id="youtube-tab" aria-controls="media">YouTube &amp; playlist</button>
-    </nav>
-    <div class="dashboard dashboard-view" id="dashboard-view">
-      <section class="panel" aria-labelledby="speed-label">
-        <h2 id="speed-label">Tốc độ GPS</h2>
-        <div class="speed"><span id="speed">—</span> <small>km/h</small></div>
-        <p class="muted" id="speed-source">Chưa có dữ liệu tốc độ</p>
-        <button id="tracking" type="button">Bật GPS</button>
-        <p id="status" role="status">Bật GPS để lấy vị trí từ thiết bị đang mở trang.</p>
+    <div class="toolbar">
+      <nav class="tabs segmented" aria-label="Nội dung">
+        <button type="button" id="dashboard-tab" aria-controls="dashboard-view" aria-current="true"><span class="icon" aria-hidden="true">⌖</span>Bảng GPS</button>
+        <button type="button" id="youtube-tab" aria-controls="media"><span class="icon icon-play" aria-hidden="true"></span>YouTube &amp; playlist</button>
+      </nav>
+      <div class="modes segmented" role="group" aria-label="Chế độ giao diện">
+        <button type="button" id="phone-mode" aria-pressed="true"><span class="icon" aria-hidden="true">▯</span>Điện thoại</button>
+        <button type="button" id="car-mode" aria-pressed="false"><span class="icon" aria-hidden="true">▱</span>Màn hình xe</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="dashboard dashboard-view" id="dashboard-view">
+        <section class="panel speed-panel" aria-labelledby="speed-label">
+          <h2 class="panel-title" id="speed-label"><span class="icon" aria-hidden="true">◴</span>Tốc độ GPS</h2>
+          <div class="speed"><span id="speed">—</span> <small>km/h</small></div>
+          <p class="muted" id="speed-source">Chưa có dữ liệu tốc độ</p>
+          <div class="speed-controls">
+            <button id="tracking" type="button">Bật GPS</button>
+            <p id="status" class="muted" role="status">Bật GPS để lấy vị trí của thiết bị.</p>
+          </div>
+        </section>
+        <section class="panel conditions-panel" aria-labelledby="conditions-label">
+          <h2 class="panel-title" id="conditions-label"><span class="icon" aria-hidden="true">☁︎</span>Khu vực và thời tiết</h2>
+          <div class="weather-summary">
+            <p id="area">—</p>
+            <div class="metrics"><span id="temperature">—</span><span id="weather">—</span></div>
+          </div>
+          <p id="conditions-status" class="muted" role="status">Khi bật GPS, tọa độ gần đúng được dùng để tra thời tiết và tên khu vực.</p>
+          <dl>
+            <div class="metric"><dt>Tọa độ</dt><dd id="position">—</dd></div>
+            <div class="metric"><dt>Độ chính xác</dt><dd id="accuracy">—</dd></div>
+            <div class="metric"><dt>Hướng di chuyển</dt><dd id="heading">—</dd></div>
+            <div class="metric"><dt>Cập nhật lúc</dt><dd id="updated">—</dd></div>
+          </dl>
+          <a id="map" target="_blank" rel="noopener noreferrer" hidden>Mở vị trí trên OpenStreetMap</a>
+        </section>
+      </div>
+      <section class="panel" id="media" aria-labelledby="media-title" hidden>
+        <h2 class="panel-title" id="media-title"><span class="icon icon-play" aria-hidden="true"></span>YouTube và danh sách phát</h2>
+        <div class="media-account">
+          <p id="account" class="muted" hidden></p>
+          <div id="google-signin"></div>
+          <button id="signout" class="secondary" type="button" hidden>Đăng xuất</button>
+        </div>
+        <p id="login-status" class="muted" role="status">Đang kiểm tra đăng nhập…</p>
+        <button id="retry-login" type="button" class="secondary" hidden>Thử lại đăng nhập</button>
+        <form id="playlist-form" hidden>
+          <label>Liên kết YouTube<input id="video-url" type="url" placeholder="https://youtu.be/…" required></label>
+          <label>Tên hiển thị<input id="video-name" maxlength="100" placeholder="Không bắt buộc"></label>
+          <button type="submit">Thêm</button>
+        </form>
+        <p id="playlist-status" class="muted" role="status">Đăng nhập để mở danh sách phát của bạn.</p>
+        <ol id="playlist"></ol>
+        <a id="youtube-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>Mở YouTube bằng tài khoản trên thiết bị</a>
       </section>
-      <section class="panel" aria-labelledby="conditions-label">
-        <h2 id="conditions-label">Khu vực và thời tiết</h2>
-        <p id="area">—</p>
-        <div class="metrics"><span id="temperature">—</span><span id="weather">—</span></div>
-        <p id="conditions-status" class="muted" role="status">Khi bật GPS, tọa độ gần đúng được dùng để tra thời tiết và tên khu vực.</p>
-        <dl>
-          <dt>Tọa độ</dt><dd id="position">—</dd>
-          <dt>Độ chính xác</dt><dd id="accuracy">—</dd>
-          <dt>Hướng di chuyển</dt><dd id="heading">—</dd>
-          <dt>Cập nhật lúc</dt><dd id="updated">—</dd>
-        </dl>
-        <a id="map" target="_blank" rel="noopener noreferrer" hidden>Mở vị trí trên OpenStreetMap</a>
+      <section class="panel playback" aria-label="Trình phát YouTube">
+        <div id="player"></div>
+        <button id="stop-video" class="secondary" type="button" hidden>Dừng video</button>
+        <p id="player-status" class="muted" role="status" hidden></p>
       </section>
     </div>
-    <section class="panel" id="media" aria-labelledby="media-title" hidden>
-      <h2 id="media-title">YouTube và danh sách phát của tôi</h2>
-      <p id="account" class="muted" hidden></p>
-      <div id="google-signin"></div>
-      <p id="login-status" class="muted" role="status">Đang kiểm tra đăng nhập…</p>
-      <button id="retry-login" type="button" class="secondary" hidden>Thử lại đăng nhập</button>
-      <button id="signout" class="secondary" type="button" hidden>Đăng xuất</button>
-      <form id="playlist-form" hidden>
-        <label>Liên kết YouTube<input id="video-url" type="url" placeholder="https://youtu.be/…" required></label>
-        <label>Tên hiển thị<input id="video-name" maxlength="100" placeholder="Không bắt buộc"></label>
-        <button type="submit">Thêm</button>
-      </form>
-      <p id="playlist-status" class="muted" role="status">Đăng nhập để mở danh sách phát của bạn.</p>
-      <ol id="playlist"></ol>
-      <a id="youtube-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>Mở YouTube bằng tài khoản trên thiết bị</a>
-    </section>
-    <div id="player" aria-label="Trình phát YouTube"></div>
-    <button id="stop-video" class="secondary" type="button" hidden>Dừng video</button>
-    <p id="player-status" class="muted" role="status" hidden></p>
   </main>
   <noscript>Hãy bật JavaScript để dùng GPS, đổi tab và đăng nhập.</noscript>
   <script data-cfasync="false" src="gps.js"></script>

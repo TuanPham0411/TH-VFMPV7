@@ -1,6 +1,7 @@
 FROM caddy:2-alpine
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --chmod=0644 index.html gps.js dashboard.js playlist.js /srv/
+COPY --chmod=0644 assets/ /srv/assets/
 # Keep dashboard controls and the matching HTML in the same HTTP response.
 RUN awk '/<script data-cfasync="false" src="(gps|dashboard|playlist)[.]js"><\/script>/ { \
       split($0, attrs, "\""); print "  <script data-cfasync=\"false\">"; \
