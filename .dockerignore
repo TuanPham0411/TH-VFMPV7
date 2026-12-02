@@ -3,3 +3,5 @@
 !Caddyfile
 !index.html
 !gps.js
+!dashboard.js
+!playlist.js

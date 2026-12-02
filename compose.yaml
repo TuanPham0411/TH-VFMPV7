@@ -2,6 +2,11 @@ services:
   web:
     build: .
     restart: unless-stopped
+    environment:
+      NO_PROXY: api,localhost,127.0.0.1
+    depends_on:
+      api:
+        condition: service_healthy
     ports:
       - "${GPS_BIND_ADDRESS:-100.65.166.80}:8765:80"
     healthcheck:
@@ -9,3 +14,19 @@ services:
       interval: 5s
       timeout: 3s
       retries: 6
+
+  api:
+    build: ./server
+    restart: unless-stopped
+    environment:
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/session').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+    volumes:
+      - account_data:/data
+
+volumes:
+  account_data:

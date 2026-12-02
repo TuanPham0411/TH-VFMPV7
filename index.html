@@ -3,40 +3,120 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101922">
   <title>GPS và tốc độ</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font: 1rem system-ui, sans-serif; background: #101922; color: #f3f8fc; }
-    main { max-width: 40rem; margin: auto; padding: 2rem 1rem; }
-    h1 { font-size: 1.5rem; margin: 0 0 1rem; }
-    .panel { background: #192734; border: 1px solid #364858; border-radius: 1rem; padding: 1.25rem; }
-    .speed { margin: .3rem 0 1rem; color: #86f1d2; font-size: clamp(3rem, 12vw, 5rem); font-weight: 700; font-variant-numeric: tabular-nums; }
-    .speed small { font-size: 1.1rem; }
-    button { min-height: 48px; border: 0; border-radius: .6rem; padding: 0 1rem; background: #86f1d2; color: #10251e; font: inherit; font-weight: 700; }
+    body { margin: 0; background: #101922; color: #f3f8fc; font: 1rem system-ui, sans-serif; }
+    main { max-width: 64rem; margin: auto; padding: 2rem 1rem; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .modes { display: flex; gap: .35rem; }
+    .modes button[aria-pressed="false"] { background: #192734; color: #f3f8fc; border: 1px solid #506577; }
+    .car-mode main { max-width: 76rem; }
+    .car-mode .panel { font-size: 1.1rem; }
+    .car-mode .speed { font-size: clamp(4.5rem, 18vw, 9rem); line-height: 1.05; }
+    .car-mode .speed small { font-size: 1.35rem; }
+    .car-mode #tracking { min-height: 52px; }
+    h2 { margin: 0 0 .8rem; font-size: 1.1rem; }
+    .dashboard { display: grid; gap: 1rem; }
+    .panel { min-width: 0; padding: 1.25rem; border: 1px solid #364858; border-radius: 1rem; background: #192734; }
+    .speed { margin: .2rem 0 .5rem; color: #86f1d2; font-size: clamp(3rem, 12vw, 5rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .speed small { font-size: 1.05rem; }
+    button, input { min-height: 44px; border-radius: .6rem; padding: .55rem .75rem; font: inherit; }
+    button { border: 0; background: #86f1d2; color: #10251e; font-weight: 700; cursor: pointer; }
     button:disabled { opacity: .5; }
-    #status { line-height: 1.5; margin-bottom: 0; }
-    dl { display: grid; grid-template-columns: 1fr auto; gap: .8rem; padding: 0 .25rem; }
-    dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+    .secondary, input { border: 1px solid #506577; background: #101922; color: inherit; }
+    p { line-height: 1.45; }
+    .muted { color: #c2d0dc; font-size: .875rem; }
+    #status { margin-bottom: 0; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: .75rem; }
+    dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    .metrics { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: baseline; }
+    #temperature { color: #86f1d2; font-size: 1.6rem; font-weight: 700; }
     a { color: #86f1d2; }
+    details { margin-top: 1rem; }
+    summary { font-weight: 700; cursor: pointer; }
+    form { display: grid; gap: .5rem; margin-top: 1rem; }
+    input { width: 100%; }
+    ol { display: grid; gap: .5rem; padding: 0; list-style: none; }
+    li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
+    li button { overflow-wrap: anywhere; }
+    iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: .6rem; margin-top: 1rem; }
+    :focus-visible { outline: 3px solid #b9f4ff; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    @media (min-width: 42rem) {
+      .dashboard { grid-template-columns: 1fr 1fr; }
+      form { grid-template-columns: 1fr 1fr auto; align-items: end; }
+    }
+    @media (min-width: 52rem) {
+      .car-mode main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+      .car-mode header { grid-column: 1 / -1; margin-bottom: 0; }
+      .car-mode .dashboard { grid-template-columns: minmax(0, 1fr); }
+      .car-mode .speed { font-size: clamp(4.5rem, 11vw, 8rem); }
+      .car-mode #media { margin-top: 0; }
+      .car-mode form { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 42rem) and (max-height: 34rem) and (orientation: landscape) {
+      main { padding: .8rem 1rem; }
+      h1, h2 { margin-bottom: .45rem; }
+      .panel { padding: .85rem; }
+      .speed { font-size: clamp(3.5rem, 14vh, 5rem); }
+      .car-mode .speed { font-size: clamp(4.5rem, 20vh, 8rem); }
+      dl { gap: .45rem; }
+      details { margin-top: .75rem; }
+    }
   </style>
   <script src="gps.js" defer></script>
+  <script src="dashboard.js" defer></script>
+  <script src="playlist.js" defer></script>
+  <script src="https://accounts.google.com/gsi/client" defer></script>
 </head>
 <body>
   <main>
-    <h1>GPS và tốc độ</h1>
-    <section class="panel" aria-label="Tốc độ GPS">
-      <div>Tốc độ</div>
-      <div class="speed"><span id="speed">—</span> <small>km/h</small></div>
-      <button id="tracking" type="button">Bật GPS</button>
-      <p id="status" role="status">Bật GPS để xem vị trí từ điện thoại.</p>
-    </section>
-    <dl>
-      <dt>Tọa độ</dt><dd id="position">—</dd>
-      <dt>Độ chính xác</dt><dd id="accuracy">—</dd>
-      <dt>Hướng di chuyển</dt><dd id="heading">—</dd>
-      <dt>Cập nhật lúc</dt><dd id="updated">—</dd>
-    </dl>
-    <a id="map" target="_blank" rel="noopener noreferrer" hidden>Mở vị trí trên OpenStreetMap</a>
+    <header>
+      <h1>GPS và tốc độ</h1>
+      <div class="modes" role="group" aria-label="Chế độ giao diện">
+        <button type="button" id="phone-mode" aria-pressed="true">Điện thoại</button>
+        <button type="button" id="car-mode" aria-pressed="false">Màn hình xe</button>
+      </div>
+    </header>
+    <div class="dashboard">
+      <section class="panel" aria-labelledby="speed-label">
+        <h2 id="speed-label">Tốc độ GPS</h2>
+        <div class="speed"><span id="speed">—</span> <small>km/h</small></div>
+        <p class="muted" id="speed-source">Chưa có dữ liệu tốc độ</p>
+        <button id="tracking" type="button">Bật GPS</button>
+        <p id="status" role="status">Bật GPS để lấy vị trí từ thiết bị đang mở trang.</p>
+      </section>
+      <section class="panel" aria-labelledby="conditions-label">
+        <h2 id="conditions-label">Khu vực và thời tiết</h2>
+        <p id="area">—</p>
+        <div class="metrics"><span id="temperature">—</span><span id="weather">—</span></div>
+        <p id="conditions-status" class="muted" role="status">Khi bật GPS, tọa độ gần đúng được dùng để tra thời tiết và tên khu vực.</p>
+        <dl>
+          <dt>Tọa độ</dt><dd id="position">—</dd>
+          <dt>Độ chính xác</dt><dd id="accuracy">—</dd>
+          <dt>Hướng di chuyển</dt><dd id="heading">—</dd>
+          <dt>Cập nhật lúc</dt><dd id="updated">—</dd>
+        </dl>
+        <a id="map" target="_blank" rel="noopener noreferrer" hidden>Mở vị trí trên OpenStreetMap</a>
+      </section>
+    </div>
+    <details class="panel" id="media">
+      <summary>YouTube và danh sách phát của tôi</summary>
+      <p id="account" class="muted" hidden></p>
+      <div id="google-signin"></div>
+      <button id="signout" class="secondary" type="button" hidden>Đăng xuất</button>
+      <form id="playlist-form" hidden>
+        <label>Liên kết YouTube<input id="video-url" type="url" placeholder="https://youtu.be/…" required></label>
+        <label>Tên hiển thị<input id="video-name" maxlength="100" placeholder="Không bắt buộc"></label>
+        <button type="submit">Thêm</button>
+      </form>
+      <p id="playlist-status" class="muted" role="status">Đăng nhập để mở danh sách phát của bạn.</p>
+      <ol id="playlist"></ol>
+      <div id="player"></div>
+    </details>
   </main>
 </body>
 </html>
