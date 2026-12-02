@@ -65,20 +65,17 @@ export function createRoadLookup(db) {
   async function fetchRoads(tile) {
     const query = overpassQuery(tile.center);
     const providers = [
-      ["https://overpass-api.de/api/interpreter", 6500],
-      ["https://overpass.private.coffee/api/interpreter", 7500]
+      ["https://overpass-api.de/api/interpreter", 7000],
+      ["https://overpass.private.coffee/api/interpreter", 8500]
     ];
     let data;
     for (const [endpoint, timeout] of providers) {
       const hostname = new URL(endpoint).hostname;
       try {
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-            "User-Agent": "MPV7-Dashboard (+https://mpv7.th.io.vn)"
-          },
-          body: new URLSearchParams({ data: query }),
+        const url = new URL(endpoint);
+        url.searchParams.set("data", query);
+        const response = await fetch(url, {
+          headers: { "User-Agent": "MPV7-Dashboard (+https://mpv7.th.io.vn)" },
           signal: AbortSignal.timeout(timeout)
         });
         if (!response.ok) {

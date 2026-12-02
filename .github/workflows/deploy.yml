@@ -56,8 +56,8 @@ jobs:
              grep -Fq '"elements":[{' <<< "$road_data"; then
             echo "::notice title=Road data::The deployed server returned mapped roads from OpenStreetMap."
           else
-            echo "::warning title=Road data::OpenStreetMap data could not be verified from the deployed server."
-            docker compose --project-name th-vfmpv7 logs --tail=8 api | grep -F "Road data upstream:" || true
+            road_detail=$(docker compose --project-name th-vfmpv7 logs --tail=12 api | sed -n 's/.*Road data upstream: //p' | paste -sd '|' -)
+            echo "::warning title=Road data::OpenStreetMap data could not be verified: ${road_detail:-no upstream error was logged}."
           fi
           if public_page=$(curl -fsS --retry 2 --max-time 10 https://mpv7.th.io.vn/) &&
              grep -Fq 'id="account-button"' <<< "$public_page" &&
