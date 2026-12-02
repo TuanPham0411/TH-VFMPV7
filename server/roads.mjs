@@ -61,12 +61,48 @@ export function createRoadLookup(db) {
   const prune = db.prepare("DELETE FROM road_cache WHERE tile IN (SELECT tile FROM road_cache ORDER BY fetched DESC LIMIT -1 OFFSET 192)");
   const active = new Map();
   let recentRequests = [];
+  let mapFallbackAt = 0;
+
+  async function fetchOsmMap(center) {
+    if (Date.now() - mapFallbackAt < 30000) return null;
+    mapFallbackAt = Date.now();
+    const { latitude, longitude } = center;
+    const span = .003;
+    const url = new URL("https://api.openstreetmap.org/api/0.6/map.json");
+    url.searchParams.set("bbox", [longitude - span, latitude - span, longitude + span, latitude + span]
+      .map((n) => n.toFixed(5)).join(","));
+    try {
+      const response = await fetch(url, {
+        headers: { "User-Agent": "MPV7-Dashboard (+https://mpv7.th.io.vn)" },
+        signal: AbortSignal.timeout(6500)
+      });
+      if (!response.ok) {
+        console.warn("Road data upstream:", url.hostname, response.status);
+        return null;
+      }
+      const data = await response.json();
+      if (!Array.isArray(data.elements) || data.elements.length > 12000) return null;
+      const nodes = new Map(data.elements.filter((entry) => entry.type === "node").map((entry) => [entry.id, entry]));
+      const elements = [];
+      for (const entry of data.elements) {
+        if (entry.type === "node" && entry.tags) elements.push(entry);
+        if (entry.type !== "way" || !Array.isArray(entry.nodes) || (!entry.tags?.highway && !entry.tags?.hazard)) continue;
+        const geometry = entry.nodes.map((id) => nodes.get(id));
+        if (!geometry.every(Boolean)) continue;
+        elements.push({ ...entry, geometry: geometry.map(({ lat, lon }) => ({ lat, lon })) });
+      }
+      return { elements };
+    } catch (error) {
+      console.warn("Road data upstream:", url.hostname, error.name, error.cause?.code || "");
+      return null;
+    }
+  }
 
   async function fetchRoads(tile) {
     const query = overpassQuery(tile.center);
     const providers = [
-      ["https://overpass-api.de/api/interpreter", 7000],
-      ["https://overpass.private.coffee/api/interpreter", 8500]
+      ["https://overpass-api.de/api/interpreter", 4500],
+      ["https://overpass.private.coffee/api/interpreter", 5500]
     ];
     let data;
     for (const [endpoint, timeout] of providers) {
@@ -93,9 +129,11 @@ export function createRoadLookup(db) {
         console.warn("Road data upstream:", hostname, error.name, error.cause?.code || "");
       }
     }
+    const radius = data ? 375 : 250;
+    if (!data) data = await fetchOsmMap(tile.center);
     if (!data) throw new Error("OpenStreetMap hiện chưa trả dữ liệu.");
     const elements = data.elements.map(normalize).filter(Boolean);
-    const payload = { source: "OpenStreetMap", center: tile.center, fetchedAt: Date.now(),
+    const payload = { source: "OpenStreetMap", center: tile.center, radius, fetchedAt: Date.now(),
       sourceUpdatedAt: data.osm3s?.timestamp_osm_base || null, elements };
     write.run(tile.key, payload.fetchedAt, JSON.stringify(payload));
     prune.run();

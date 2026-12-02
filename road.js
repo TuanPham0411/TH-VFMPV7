@@ -84,7 +84,7 @@ function findRoadLimit(ways, fix) {
 }
 
 function renderRoad(fix) {
-  const nearby = roadData && Date.now() - roadData.time < 300000 && distanceMeters(roadData.center, fix) < 375;
+  const nearby = roadData && Date.now() - roadData.time < 300000 && distanceMeters(roadData.center, fix) < roadData.radius;
   const match = nearby ? findRoadLimit(roadData.ways.filter((way) => way.tags.highway !== "construction"), fix) : null;
   const limit = match?.limit ?? null;
   roadLimit.textContent = limit ?? "—";
@@ -197,7 +197,7 @@ window.addEventListener("gpsfix", async ({ detail: fix }) => {
   latestRoadFix = fix;
   renderRoad(fix);
   const time = Date.now();
-  if (fix.accuracy > 40 || (roadData && distanceMeters(roadData.center, fix) < 185 && time - roadData.time < 120000) ||
+  if (fix.accuracy > 40 || (roadData && distanceMeters(roadData.center, fix) < Math.min(185, roadData.radius - 25) && time - roadData.time < 120000) ||
       roadRequest || time - roadAttempt < 12000) return;
   roadAttempt = time;
   const request = new AbortController();
@@ -207,9 +207,9 @@ window.addEventListener("gpsfix", async ({ detail: fix }) => {
   try {
     const result = await fetch("/api/roads?" + query, { signal: request.signal });
     if (!result.ok) return;
-    const { elements, center, fetchedAt, sourceUpdatedAt, cached } = await result.json();
+    const { elements, center, radius, fetchedAt, sourceUpdatedAt, cached } = await result.json();
     if (request.signal.aborted || roadRequest !== request) return;
-    roadData = { center, time: fetchedAt, sourceUpdatedAt, cached,
+    roadData = { center, radius: radius || 375, time: fetchedAt, sourceUpdatedAt, cached,
       ways: elements.filter((item) => item.type === "way" && item.geometry && item.tags),
       nodes: elements.filter((item) => item.type === "node" && item.tags) };
     if (latestRoadFix) renderRoad(latestRoadFix);
