@@ -12,6 +12,9 @@ const cookieName = "__Host-mpv7_session";
 
 db.exec(`
   PRAGMA journal_mode = WAL;
+  CREATE TABLE IF NOT EXISTS users (
+    subject TEXT PRIMARY KEY, name TEXT NOT NULL, created INTEGER NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS sessions (
     hash TEXT PRIMARY KEY, subject TEXT NOT NULL, name TEXT NOT NULL, expires INTEGER NOT NULL
   );
@@ -78,12 +81,17 @@ async function handle(request, response) {
       return reply(response, 401, { error: "Không xác thực được tài khoản Google." });
     }
     if (!user?.sub) return reply(response, 401, { error: "Tài khoản Google không hợp lệ." });
+    const displayName = user.name || "Google";
+    db.prepare(`
+      INSERT INTO users (subject, name, created) VALUES (?, ?, ?)
+      ON CONFLICT (subject) DO UPDATE SET name = excluded.name
+    `).run(user.sub, displayName, now());
     const newToken = randomBytes(32).toString("base64url");
     db.prepare("DELETE FROM sessions WHERE expires <= ?").run(now());
     if (token) db.prepare("DELETE FROM sessions WHERE hash = ?").run(hash(token));
-    db.prepare("INSERT INTO sessions VALUES (?, ?, ?, ?)").run(hash(newToken), user.sub, user.name || "Google", now() + sessionAge);
+    db.prepare("INSERT INTO sessions VALUES (?, ?, ?, ?)").run(hash(newToken), user.sub, displayName, now() + sessionAge);
     response.setHeader("Set-Cookie", cookie(newToken, sessionAge));
-    return reply(response, 200, { user: { name: user.name || "Google" } });
+    return reply(response, 200, { user: { name: displayName } });
   }
   if (method === "POST" && url === "/api/logout") {
     if (token) db.prepare("DELETE FROM sessions WHERE hash = ?").run(hash(token));

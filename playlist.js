@@ -4,7 +4,9 @@ const videoName = document.getElementById("video-name");
 const playlistStatus = document.getElementById("playlist-status");
 const playlist = document.getElementById("playlist");
 const player = document.getElementById("player");
-const media = document.getElementById("media");
+const stopVideo = document.getElementById("stop-video");
+const playerStatus = document.getElementById("player-status");
+const youtubeLink = document.getElementById("youtube-link");
 const account = document.getElementById("account");
 const signout = document.getElementById("signout");
 const googleSignIn = document.getElementById("google-signin");
@@ -12,6 +14,53 @@ let items = [];
 let activeItem;
 let clientId;
 let accountRevision = 0;
+let youtubeSdk;
+let youtubePlayer;
+let playerFrame;
+let pausePending = false;
+
+function loadYouTubeSdk() {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (youtubeSdk) return youtubeSdk;
+  youtubeSdk = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+    script.onerror = () => {
+      script.remove();
+      reject(new Error("Không tải được điều khiển YouTube."));
+    };
+    document.head.append(script);
+  }).catch((error) => {
+    youtubeSdk = undefined;
+    throw error;
+  });
+  return youtubeSdk;
+}
+
+function clearPlayer() {
+  youtubePlayer?.destroy();
+  youtubePlayer = undefined;
+  playerFrame = undefined;
+  player.replaceChildren();
+  stopVideo.hidden = true;
+  playerStatus.hidden = true;
+  document.body.classList.remove("has-player");
+  pausePending = false;
+  activeItem = undefined;
+}
+
+function pauseForInterruption() {
+  if (!playerFrame) return;
+  if (youtubePlayer?.pauseVideo) youtubePlayer.pauseVideo();
+  else pausePending = true;
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pauseForInterruption();
+});
+window.addEventListener("pagehide", pauseForInterruption);
+stopVideo.addEventListener("click", clearPlayer);
 
 function parseYouTube(link) {
   let url;
@@ -33,13 +82,16 @@ function parseYouTube(link) {
   return /^[\w-]{11}$/.test(id || "") ? { kind: "video", youtubeId: id } : null;
 }
 
-function play(item) {
+async function play(item) {
+  clearPlayer();
   activeItem = item.id;
   const frame = document.createElement("iframe");
   const base = "https://www.youtube-nocookie.com/embed/";
   const url = new URL(base + (item.kind === "video" ? item.youtubeId : "videoseries"));
   url.searchParams.set("autoplay", "1");
   url.searchParams.set("playsinline", "1");
+  url.searchParams.set("enablejsapi", "1");
+  url.searchParams.set("origin", window.location.origin);
   if (item.kind === "playlist") {
     url.searchParams.set("list", item.youtubeId);
   } else {
@@ -52,7 +104,37 @@ function play(item) {
   frame.referrerPolicy = "strict-origin-when-cross-origin";
   frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
   frame.allowFullscreen = true;
+  playerFrame = frame;
   player.replaceChildren(frame);
+  stopVideo.hidden = false;
+  document.body.classList.add("has-player");
+  try {
+    const yt = await loadYouTubeSdk();
+    if (playerFrame !== frame) return;
+    youtubePlayer = new yt.Player(frame, {
+      events: {
+        onReady({ target }) {
+          if (playerFrame !== frame) return;
+          if (document.hidden || pausePending) target.pauseVideo();
+          pausePending = false;
+        },
+        onStateChange({ target, data }) {
+          if (playerFrame === frame && data === yt.PlayerState.PLAYING && document.hidden) {
+            target.pauseVideo();
+          }
+        },
+        onError() {
+          if (playerFrame !== frame) return;
+          playerStatus.textContent = "Video không phát được trong khung nhúng. Hãy thử mở trên YouTube.";
+          playerStatus.hidden = false;
+        }
+      }
+    });
+  } catch (error) {
+    if (playerFrame !== frame) return;
+    playerStatus.textContent = error.message;
+    playerStatus.hidden = false;
+  }
 }
 
 function renderPlaylist() {
@@ -77,7 +159,7 @@ function renderPlaylist() {
         await getJson("/api/playlist/" + item.id, { method: "DELETE" });
         if (revision !== accountRevision) return;
         items = items.filter((entry) => entry.id !== item.id);
-        if (activeItem === item.id) player.replaceChildren();
+        if (activeItem === item.id) clearPlayer();
         renderPlaylist();
       } catch (error) {
         if (revision === accountRevision) playlistStatus.textContent = error.message;
@@ -91,12 +173,11 @@ function renderPlaylist() {
 
 async function showAccount(user) {
   const revision = ++accountRevision;
-  account.hidden = signout.hidden = playlistForm.hidden = !user;
+  account.hidden = signout.hidden = playlistForm.hidden = youtubeLink.hidden = !user;
   googleSignIn.hidden = Boolean(user);
   account.textContent = user?.name || "";
   items = [];
-  activeItem = undefined;
-  player.replaceChildren();
+  clearPlayer();
   renderPlaylist();
   if (user) {
     const saved = await getJson("/api/playlist");
@@ -105,7 +186,7 @@ async function showAccount(user) {
     renderPlaylist();
     playlistStatus.textContent = "Danh sách phát được lưu trong tài khoản của bạn.";
   } else {
-    playlistStatus.textContent = clientId ? "Đăng nhập để mở danh sách phát của bạn." :
+    playlistStatus.textContent = clientId ? "Lần đầu đăng nhập Google sẽ tạo tài khoản và danh sách phát riêng." :
       "Đăng nhập Google chưa được cấu hình.";
   }
 }
@@ -141,10 +222,6 @@ playlistForm.addEventListener("submit", async (event) => {
   } finally {
     submit.disabled = false;
   }
-});
-
-media.addEventListener("toggle", () => {
-  if (!media.open) player.replaceChildren();
 });
 
 signout.addEventListener("click", async () => {

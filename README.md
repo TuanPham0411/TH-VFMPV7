@@ -59,9 +59,9 @@ phân được gửi tới Open-Meteo và BigDataCloud để tra thời tiết v
 ## Chế độ hiển thị
 
 Cả hai chế độ có bảng GPS, thời tiết, YouTube và playlist. **Điện thoại**
-xếp khung YouTube dưới bảng GPS. **Màn hình xe** dùng chữ số tốc độ lớn và
-đặt YouTube cạnh bảng GPS trên màn hình đủ rộng. Chế độ hiển thị được ghi nhớ
-theo trình duyệt.
+xếp các thẻ GPS theo chiều dọc. **Màn hình xe** dùng chữ số tốc độ lớn và
+xếp các thẻ cạnh nhau trên màn hình rộng. Chế độ hiển thị được ghi nhớ theo
+trình duyệt.
 
 **Điện thoại** dùng GPS của điện thoại khi mở trang ở đó và hiển thị trực tiếp
 tốc độ báo về từ trình duyệt. **Màn hình xe** dùng GPS trực tiếp của trình duyệt
@@ -69,3 +69,11 @@ trên xe. Chế độ xe lọc nhẹ các dao động nhỏ giữa các mẫu; t
 và thay đổi lớn được hiển thị ngay. Cả hai chế độ có thể ước tính tốc độ từ
 tọa độ GPS đủ chính xác nếu trình duyệt không cung cấp giá trị đo. Trình duyệt
 phải hỗ trợ Geolocation và được cấp quyền Vị trí.
+
+Lần đầu đăng nhập bằng Google sẽ tạo tài khoản ứng dụng. Tab **YouTube & playlist**
+dùng tài khoản này để truy cập danh sách lưu trên server. Liên kết **Mở YouTube**
+dùng phiên YouTube đang có trên thiết bị.
+
+Khi quay về tab **Bảng GPS**, khung phát vẫn hiển thị và giữ nguyên phiên phát.
+Trang gửi lệnh tạm dừng khi trình duyệt báo rằng trang bị ẩn hoặc rời đi. Việc tạm
+dừng khi có cuộc gọi còn phụ thuộc hệ điều hành và trình duyệt của thiết bị.

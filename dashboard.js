@@ -89,3 +89,19 @@ try {
 } catch {
   // Use the default mode with browser storage disabled.
 }
+
+const dashboardTab = document.getElementById("dashboard-tab");
+const youtubeTab = document.getElementById("youtube-tab");
+const dashboardView = document.getElementById("dashboard-view");
+const mediaView = document.getElementById("media");
+
+function showDashboardTab(showGps) {
+  document.body.classList.toggle("media-tab", !showGps);
+  dashboardView.hidden = !showGps;
+  mediaView.hidden = showGps;
+  dashboardTab.toggleAttribute("aria-current", showGps);
+  youtubeTab.toggleAttribute("aria-current", !showGps);
+}
+
+dashboardTab.addEventListener("click", () => showDashboardTab(true));
+youtubeTab.addEventListener("click", () => showDashboardTab(false));

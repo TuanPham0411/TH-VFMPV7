@@ -1,8 +1,11 @@
 http://mpv7.th.io.vn {
-	root * /srv
 	handle /api/* {
 		reverse_proxy api:3000
 	}
-	encode zstd gzip
-	file_server
+	handle {
+		root * /srv
+		header Cache-Control "no-cache"
+		encode zstd gzip
+		file_server
+	}
 }
