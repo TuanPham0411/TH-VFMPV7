@@ -43,6 +43,7 @@ jobs:
           grep -Fq 'id="road-limit"' <<< "$page"
           grep -Fq 'function splitDashboardSpeech' <<< "$page"
           grep -Fq 'id="play-playlist"' <<< "$page"
+          grep -Fq 'id="shuffle-playlist"' <<< "$page"
           grep -Fq 'id="playlist-select"' <<< "$page"
           grep -Fq 'id="voice-chat-tab"' <<< "$page"
           session=$(docker compose --project-name th-vfmpv7 exec -T web wget -Y off -qO- --header 'Host: mpv7.th.io.vn' http://127.0.0.1/api/session)
@@ -87,7 +88,7 @@ jobs:
           if public_page=$(curl -fsS --retry 2 --max-time 10 https://mpv7.th.io.vn/) &&
              grep -Fq 'id="account-button"' <<< "$public_page" &&
              grep -Fq 'id="road-limit"' <<< "$public_page" &&
-             grep -Fq 'id="play-playlist"' <<< "$public_page" &&
+             grep -Fq 'id="shuffle-playlist"' <<< "$public_page" &&
              curl -fsS --max-time 10 'https://mpv7.th.io.vn/assets/road-rules.webp' -o /dev/null &&
              curl -fsS --max-time 10 'https://mpv7.th.io.vn/assets/drive-day.webp?v=3' -o /dev/null &&
              curl -fsS --max-time 10 'https://mpv7.th.io.vn/assets/drive-night.webp?v=3' -o /dev/null &&

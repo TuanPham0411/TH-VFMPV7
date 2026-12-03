@@ -807,6 +807,11 @@
     #road-details:empty { display: none; }
     #road-status { white-space: nowrap; }
     #road-audio[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+    .queue-nav .playback-mode { border-radius: .5rem; min-width: 44px; white-space: nowrap; }
+    .queue-nav .playback-mode[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+    .queue-nav { gap: .2rem; }
+    #queue-count { white-space: nowrap; }
+    main[data-frame-layout="compact"] .queue-nav button { padding-inline: .3rem; }
   </style>
 </head>
 <body>
@@ -1002,6 +1007,8 @@
           <div class="queue-nav" id="queue-nav" hidden>
             <button id="previous-track" class="secondary" type="button" aria-label="Mục trước"><span class="art-icon art-previous" aria-hidden="true"></span></button>
             <span id="queue-count" class="muted"></span>
+            <button id="shuffle-playlist" class="secondary playback-mode" type="button" aria-pressed="false" disabled>Trộn</button>
+            <button id="repeat-playlist" class="secondary playback-mode" type="button" aria-pressed="false" disabled>Lặp</button>
             <button id="back-to-playlist" class="secondary" type="button" hidden>Playlist</button>
             <button id="next-track" class="secondary" type="button" aria-label="Mục sau"><span class="art-icon art-next" aria-hidden="true"></span></button>
           </div>
