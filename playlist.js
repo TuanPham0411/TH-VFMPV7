@@ -1,5 +1,6 @@
 const library = document.getElementById("library");
 const listSelect = document.getElementById("playlist-select");
+const playPlaylist = document.getElementById("play-playlist");
 const playlistStatus = document.getElementById("playlist-status");
 const playlist = document.getElementById("playlist");
 const queueNav = document.getElementById("queue-nav");
@@ -60,6 +61,7 @@ let playerReady = false;
 let pausePending = false;
 let playingItem;
 let playingQueue = [];
+let orderedPlayback = false;
 let displayedVideo;
 let searchTimer;
 let searchAvailableAt = 0;
@@ -86,7 +88,7 @@ function updateTrack(target) {
   trackTitle.title = trackTitle.textContent;
   trackArt.hidden = !selectedId;
   if (selectedId) trackArt.src = "https://i.ytimg.com/vi/" + selectedId + "/mqdefault.jpg";
-  const position = playingQueue.indexOf(current);
+  const position = playingQueue.indexOf(currentQueueItem());
   const remoteIndex = target?.getPlaylistIndex?.() ?? -1;
   const remoteLength = target?.getPlaylist?.()?.length ?? 0;
   playerPrevious.disabled = position < 1 && remoteIndex < 1;
@@ -94,10 +96,15 @@ function updateTrack(target) {
     (remoteIndex < 0 || remoteIndex >= remoteLength - 1);
 }
 
+function currentQueueItem() {
+  return playingItem?.kind === "playlist" ? playingItem :
+    playingQueue.find((item) => item.kind === "video" && item.youtubeId === displayedVideo) || playingItem;
+}
+
 function stepPlayback(step) {
   if (!playingItem) return;
   if (!document.body.classList.contains("media-tab")) showDashboardTab(false);
-  const current = playingQueue.findIndex((item) => item.youtubeId === displayedVideo);
+  const current = playingQueue.indexOf(currentQueueItem());
   const remoteIndex = youtubePlayer?.getPlaylistIndex?.() ?? -1;
   const remoteLength = youtubePlayer?.getPlaylist?.()?.length ?? 0;
   const remoteNext = remoteIndex + step;
@@ -107,7 +114,7 @@ function stepPlayback(step) {
     return;
   }
   const next = current >= 0 ? playingQueue[current + step] : undefined;
-  if (next) play(next, playingQueue);
+  if (next) play(next, playingQueue, orderedPlayback);
 }
 
 function expandPlayer(expanded) {
@@ -147,6 +154,7 @@ function clearPlayer() {
   trackWidget.hidden = playerPrevious.hidden = playerToggle.hidden = playerNext.hidden = rotatePlayer.hidden = fullscreenPlayer.hidden = true;
   playingItem = displayedVideo = undefined;
   playingQueue = [];
+  orderedPlayback = false;
   setPlaying(false);
   expandPlayer(false);
   playerStatus.hidden = true;
@@ -187,7 +195,7 @@ playerToggle.addEventListener("click", () => {
   if (!playingItem) return;
   if (!document.body.classList.contains("media-tab")) showDashboardTab(false);
   if (!playerFrame) {
-    play(playingQueue.find((item) => item.youtubeId === displayedVideo) || playingItem, playingQueue);
+    play(currentQueueItem(), playingQueue, orderedPlayback);
     return;
   }
   if (!playerReady) return;
@@ -237,10 +245,11 @@ function parseYouTube(link) {
   return /^[\w-]{11}$/.test(id || "") ? { kind: "video", youtubeId: id } : null;
 }
 
-async function play(item, queue = items.includes(item) ? [...items] : [item]) {
+async function play(item, queue = items.includes(item) ? [...items] : [item], ordered = false) {
   clearPlayer();
   playingItem = item;
   playingQueue = queue;
+  orderedPlayback = ordered;
   activeItem = item.id;
   const frame = document.createElement("iframe");
   const base = "https://www.youtube-nocookie.com/embed/";
@@ -252,7 +261,9 @@ async function play(item, queue = items.includes(item) ? [...items] : [item]) {
   if (item.kind === "playlist") {
     url.searchParams.set("list", item.youtubeId);
   } else {
-    const nextVideos = queue.slice(queue.indexOf(item) + 1)
+    const following = queue.slice(queue.indexOf(item) + 1);
+    const nestedPlaylist = ordered ? following.findIndex((entry) => entry.kind === "playlist") : -1;
+    const nextVideos = (nestedPlaylist === -1 ? following : following.slice(0, nestedPlaylist))
       .filter((entry) => entry.kind === "video").map((entry) => entry.youtubeId);
     if (nextVideos.length) url.searchParams.set("playlist", nextVideos.join(","));
   }
@@ -287,6 +298,13 @@ async function play(item, queue = items.includes(item) ? [...items] : [item]) {
           setPlaying(isPlaying);
           updateTrack(target);
           if (isPlaying && (document.hidden || !document.body.classList.contains("media-tab"))) target.pauseVideo();
+          if (orderedPlayback && data === yt.PlayerState.ENDED && !document.hidden && document.body.classList.contains("media-tab")) {
+            const remoteIndex = target.getPlaylistIndex?.() ?? -1;
+            const remoteLength = target.getPlaylist?.()?.length ?? 0;
+            if (remoteIndex >= 0 && remoteIndex < remoteLength - 1) return;
+            const current = playingQueue.indexOf(currentQueueItem());
+            if (current >= 0 && playingQueue[current + 1]) play(playingQueue[current + 1], playingQueue, true);
+          }
         },
         onError() {
           if (playerFrame !== frame) return;
@@ -330,6 +348,7 @@ function makeButton(label, description, action) {
 }
 
 function renderPlaylist() {
+  playPlaylist.disabled = !selectedList || !items.length;
   const queue = searchItems || items;
   const isSearch = searchItems !== null;
   activeIndex = Math.max(0, Math.min(activeIndex, queue.length - 1));
@@ -490,6 +509,13 @@ async function showAccount(user) {
   }
 }
 
+playPlaylist.addEventListener("click", () => {
+  if (playPlaylist.disabled) return;
+  searchItems = null;
+  activeIndex = 0;
+  renderPlaylist();
+  play(items[0], [...items], true);
+});
 listSelect.addEventListener("change", () => safely(() =>
   selectList(playlists.find((entry) => entry.id === Number(listSelect.value)), { keepSearch: searchItems !== null })
 ));

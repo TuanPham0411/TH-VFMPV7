@@ -5,7 +5,6 @@ const roadSpeech = window.speechSynthesis;
 const spokenRoadPoints = new Map();
 let roadAudio;
 let roadAudioEnabled = false;
-let roadUtterance;
 let roadLastSound = 0;
 let roadAudioLimit = null;
 let roadLimitSince = 0;
@@ -40,19 +39,7 @@ function playRoadAlert(message, { alarm = false, force = false } = {}) {
   roadLastSound = current;
   roadAudioFeedback.textContent = message;
   roadTone(alarm);
-  if (roadSpeech && window.SpeechSynthesisUtterance) {
-    const phrase = new SpeechSynthesisUtterance(message);
-    phrase.lang = "vi-VN";
-    const voices = roadSpeech.getVoices();
-    const vietnamese = voices.find(({ lang }) => /^vi(?:-|$)/i.test(lang));
-    if (vietnamese) phrase.voice = vietnamese;
-    phrase.rate = 1.03;
-    phrase.onend = phrase.onerror = () => {
-      if (roadUtterance === phrase) roadUtterance = undefined;
-    };
-    roadUtterance = phrase;
-    roadSpeech.speak(phrase);
-  }
+  speakDashboardText("road", message, { rate: 1.03 });
   return true;
 }
 
@@ -61,7 +48,7 @@ roadAudioButton.addEventListener("click", () => {
   roadAudioButton.setAttribute("aria-pressed", String(roadAudioEnabled));
   roadAudioButton.title = roadAudioEnabled ? "Tắt âm báo tiếng Việt" : "Bật âm báo tiếng Việt";
   if (!roadAudioEnabled) {
-    if (roadUtterance) roadSpeech?.cancel();
+    cancelDashboardSpeech("road");
     roadAudioFeedback.textContent = "Đã tắt âm báo.";
     return;
   }
@@ -127,8 +114,8 @@ window.addEventListener("gpsstale", () => {
   overSpoken = false;
 });
 window.addEventListener("mpv7tabchange", ({ detail }) => {
-  if (detail.tab !== "gps" && roadUtterance) roadSpeech?.cancel();
+  if (detail.tab !== "gps") cancelDashboardSpeech("road");
 });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && roadUtterance) roadSpeech?.cancel();
+  if (document.hidden) cancelDashboardSpeech("road");
 });

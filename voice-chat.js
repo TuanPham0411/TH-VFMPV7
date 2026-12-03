@@ -31,7 +31,7 @@ function stopVoiceMic() {
   voiceWake.textContent = "Bật mic";
   voiceWake.setAttribute("aria-pressed", "false");
   if (recognitionActive) recognizer.abort();
-  if (voiceSpeaking) window.speechSynthesis.cancel();
+  if (voiceSpeaking) cancelDashboardSpeech("chat");
   voiceSpeaking = false;
 }
 
@@ -98,15 +98,11 @@ function startVoiceRecognition() {
 
 function readVoiceAnswer(answer) {
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance || voiceView.hidden || document.hidden) return false;
-  const spoken = new SpeechSynthesisUtterance(answer);
-  spoken.lang = "vi-VN";
-  spoken.onend = spoken.onerror = () => {
+  voiceSpeaking = speakDashboardText("chat", answer, { onComplete() {
     voiceSpeaking = false;
     scheduleVoiceRecognition();
-  };
-  voiceSpeaking = true;
-  window.speechSynthesis.speak(spoken);
-  return true;
+  } });
+  return voiceSpeaking;
 }
 
 async function sendVoiceQuestion(question, fromMic) {

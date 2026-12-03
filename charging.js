@@ -112,7 +112,7 @@ voiceGuidance.addEventListener("click", () => {
   voiceEnabled = !voiceEnabled;
   voiceGuidance.setAttribute("aria-pressed", String(voiceEnabled));
   if (voiceEnabled) updateGuidance(chargingFix);
-  else window.speechSynthesis.cancel();
+  else cancelDashboardSpeech("guidance");
 });
 
 function mercator([lon, lat], zoom) {
@@ -218,7 +218,7 @@ function clearGuidance() {
   routeRequest = undefined;
   routeState = undefined;
   announcedTurn = "";
-  if (voiceEnabled) window.speechSynthesis.cancel();
+  if (voiceEnabled) cancelDashboardSpeech("guidance");
   followRoute = false;
   chargingFollow.setAttribute("aria-pressed", "false");
   guidance.hidden = chargingAlert.hidden = true;
@@ -265,11 +265,8 @@ function updateGuidance(fix) {
   const distanceToStep = Math.max(0, step.at - travelled);
   const voiceCue = step.at + ":" + (distanceToStep <= 45 ? "now" : "soon");
   if (voiceEnabled && distanceToStep <= 250 && announcedTurn !== voiceCue) {
-    announcedTurn = voiceCue;
-    const phrase = new SpeechSynthesisUtterance((distanceToStep > 45 ? "Sau " + metersLabel(distanceToStep) + ", " : "") + instruction);
-    phrase.lang = "vi-VN";
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(phrase);
+    const message = (distanceToStep > 45 ? "Sau " + metersLabel(distanceToStep) + ", " : "") + instruction;
+    if (speakDashboardText("guidance", message)) announcedTurn = voiceCue;
   }
   turnIcon.className = "art-icon " + (symbol === "●" ? "art-map" : symbol === "⟳" ? "art-roundabout" : "art-direction");
   const turnAngles = { "←": -135, "→": 45, "↖": -90, "↗": 0, "↶": 135 };
@@ -354,3 +351,10 @@ window.addEventListener("gpsstale", () => {
   chargingTurn.textContent = "Mất tín hiệu GPS · Đang chờ cập nhật";
 });
 if (window.ResizeObserver) new ResizeObserver(renderChargingMap).observe(chargingMap);
+
+window.addEventListener("mpv7tabchange", ({ detail }) => {
+  if (detail.tab !== "charging") cancelDashboardSpeech("guidance");
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) cancelDashboardSpeech("guidance");
+});
