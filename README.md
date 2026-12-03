@@ -123,3 +123,10 @@ nói câu hỏi. Trình duyệt nhận giọng nói, web gửi phần chữ đ�
 trả lời trên thiết bị. Mic tắt khi rời tab ChatGPT hoặc khi trang bị ẩn.
 Đăng nhập Google để sử dụng. Khi triển khai, đặt `OPENAI_API_KEY` trong
 GitHub Actions **Repository secrets** hoặc môi trường Compose chạy thủ công.
+
+Bấm **Âm báo** trên bảng GPS để nghe tiếng Việt khi trình duyệt có giọng phù
+hợp. Web đọc giới hạn đã xác định, cảnh báo vượt giới hạn trên bản đồ, một số
+điểm giao thông gần theo hướng xe và báo khi mất GPS. Tiếng bíp có thể vẫn hoạt
+động nếu trình duyệt cung cấp Web Audio. Âm báo được bật theo phiên và chỉ
+phát khi bảng GPS đang hiển thị. Trao đổi giọng nói và dẫn đường trạm sạc có
+nút âm thanh riêng.

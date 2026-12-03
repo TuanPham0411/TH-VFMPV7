@@ -771,6 +771,42 @@
     @media (hover: none) {
       .tabs.segmented button:hover:not([aria-current]), .top-actions > button:hover { background: transparent; }
     }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
+    #road-info, main[data-frame-layout="compact"] #road-info {
+      grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem;
+    }
+    #road-info .road-name-metric {
+      display: flex; align-items: center; gap: .12rem; grid-column: 1 / -1; padding-block: 0;
+    }
+    .road-name-metric dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #road-info .road-stat { min-width: 0; display: grid; justify-items: center; align-content: space-between; padding-inline: .1rem; }
+    .road-stat dt { grid-row: 2; font-size: .64rem; text-align: center; }
+    .road-stat dd { display: grid; justify-items: center; align-content: center; min-height: 42px; text-align: center; line-height: 1.08; margin: 0; }
+    .road-stat .art-icon { --art-size: 25px; }
+    .road-stat .art-icon[data-missing="true"] { opacity: .38; }
+    .road-stat dd > span:last-child { font-weight: 700; }
+    #road-minimum {
+      isolation: isolate; position: relative; width: 42px; place-items: center; font-weight: 800; font-size: .95rem; color: #101924;
+    }
+    #road-minimum::before {
+      content: ""; position: absolute; z-index: -1; inset: 0;
+      background: url("/assets/limit-centered.webp?v=4") center / 95% auto no-repeat;
+      filter: hue-rotate(215deg) saturate(.85);
+    }
+    #road-minimum[data-missing="true"] { color: var(--muted); }
+    #road-minimum[data-missing="true"]::before { opacity: .27; }
+    .art-road-one, .art-road-two, .art-no-parking, .art-no-stopping { --atlas: url("/assets/road-rules.webp"); background-size: 200% 200%; }
+    .art-road-one { background-position: 0 0; }
+    .art-road-two { background-position: 100% 0; }
+    .art-no-parking { background-position: 0 100%; }
+    .art-no-stopping { background-position: 100% 100%; }
+    #road-details { display: flex; flex-wrap: wrap; gap: .25rem; }
+    #road-details:empty { display: none; }
+    #road-status { white-space: nowrap; }
+    #road-audio[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
   </style>
 </head>
 <body>
@@ -809,22 +845,38 @@
             <div class="speed"><span id="speed">—</span> <small>km/h</small></div>
             <div class="road-limit" aria-label="Giới hạn tốc độ theo bản đồ">
               <span class="limit-sign"><span id="road-limit" data-empty="true">—</span></span>
-              <span class="muted" id="road-status">Tối đa · chưa rõ</span>
+              <span class="muted" id="road-status">Tối đa</span>
             </div>
           </div>
           <dl id="road-info" aria-label="Thông tin đường bộ theo OpenStreetMap">
-            <div class="metric"><dt>Tên đường</dt><dd>Chưa rõ</dd></div>
-            <div class="metric"><dt>Tốc độ tối thiểu</dt><dd>Chưa rõ</dd></div>
-            <div class="metric"><dt>Chiều đường</dt><dd>Chưa rõ</dd></div>
-            <div class="metric" title="Bên trái/phải theo hướng đường trong dữ liệu OpenStreetMap"><dt>Dừng / đỗ</dt><dd>Chưa rõ</dd></div>
-            <div class="metric"><dt>Camera trong 210 m</dt><dd>Chưa ghi nhận</dd></div>
-            <div class="metric"><dt>Khu vực</dt><dd id="road-area">Chưa rõ</dd></div>
+            <div class="metric road-name-metric">
+              <dt><span class="art-icon art-map" aria-hidden="true"></span><span class="sr-only">Tên đường</span></dt>
+              <dd id="road-current-name">—</dd>
+            </div>
+            <div class="metric road-stat">
+              <dt>Tối thiểu</dt>
+              <dd id="road-minimum" class="road-min-sign" data-missing="true" aria-label="Chưa rõ tốc độ tối thiểu">—</dd>
+            </div>
+            <div class="metric road-stat">
+              <dt>Chiều đường</dt>
+              <dd><span id="road-direction-art" data-missing="true" class="art-icon art-direction" aria-hidden="true"></span><span id="road-direction">—</span></dd>
+            </div>
+            <div class="metric road-stat">
+              <dt>Dừng / đỗ</dt>
+              <dd><span id="road-parking-art" data-missing="true" class="art-icon art-yield" aria-hidden="true"></span><span id="road-parking">—</span></dd>
+            </div>
+            <div class="metric road-stat">
+              <dt>Camera</dt>
+              <dd><span class="art-icon art-camera" data-missing="true" aria-hidden="true"></span><span id="road-camera" aria-label="Chưa ghi nhận camera trong 210 mét">—</span></dd>
+            </div>
           </dl>
           <div class="road-reminders" id="road-signs" aria-label="Điểm giao thông gần vị trí hiện tại"></div>
-          <p class="muted" id="speed-source">Chưa có dữ liệu tốc độ</p>
+          <p class="muted" id="speed-source">—</p>
           <div class="speed-controls">
             <button id="tracking" type="button">Bật GPS</button>
+            <button id="road-audio" class="secondary" type="button" aria-pressed="false" title="Bật âm báo tiếng Việt">Âm báo</button>
             <p id="status" class="muted" role="status">GPS đang tắt.</p>
+            <span id="road-audio-feedback" class="sr-only" role="status"></span>
           </div>
         </section>
         <section class="panel conditions-panel" aria-labelledby="conditions-label">
@@ -836,7 +888,7 @@
           <div class="weather-view" id="weather-view">
           <div class="weather-summary">
             <p id="area">—</p>
-            <div class="metrics"><span id="weather-art" class="art-icon" aria-hidden="true" hidden></span><span id="temperature">—</span><span id="weather">—</span></div>
+            <div class="metrics"><span id="weather-art" class="art-icon" aria-hidden="true" hidden></span><span id="temperature">—</span><span id="weather" class="sr-only">—</span></div>
           </div>
           <p id="conditions-status" class="muted" role="status">Chờ GPS.</p>
           <details id="gps-details">
@@ -1035,6 +1087,7 @@
   <script data-cfasync="false" src="dashboard.js"></script>
   <script data-cfasync="false" src="playlist.js"></script>
   <script data-cfasync="false" src="road.js"></script>
+  <script data-cfasync="false" src="road-audio.js"></script>
   <script data-cfasync="false" src="charging.js"></script>
   <script data-cfasync="false" src="voice-chat.js"></script>
 </body>

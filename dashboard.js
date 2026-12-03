@@ -1,5 +1,4 @@
 const area = document.getElementById("area");
-const roadArea = document.getElementById("road-area");
 const temperature = document.getElementById("temperature");
 const weather = document.getElementById("weather");
 const weatherArt = document.getElementById("weather-art");
@@ -64,11 +63,11 @@ window.addEventListener("gpsfix", async ({ detail: coords }) => {
   const code = current?.weather_code;
   weather.textContent = Number.isFinite(code) ? weatherText(code) : "—";
   weatherArt.hidden = !Number.isFinite(code);
+  weatherArt.title = weather.textContent;
   weatherArt.className = "art-icon art-" + (code === 0 ? "sun" : code <= 2 ? "partly" : code <= 48 ? "cloud" : code < 95 ? "rain" : "storm");
   area.textContent = location
     ? [...new Set([location.locality || location.city, location.principalSubdivision, location.countryName].map(compactPlace).filter(Boolean))].join(", ") || "—"
     : "—";
-  roadArea.textContent = compactPlace(location?.locality || location?.city || location?.principalSubdivision) || "Chưa rõ";
   conditionsStatus.hidden = Boolean(current && location);
   conditionsStatus.textContent = current && location ? "Theo GPS" : "Chưa đủ dữ liệu khu vực.";
 });
@@ -78,7 +77,6 @@ window.addEventListener("gpsstop", () => {
   lastLookup = undefined;
   for (const field of [temperature, weather, area]) field.textContent = "—";
   weatherArt.hidden = true;
-  roadArea.textContent = "Chưa rõ";
   conditionsStatus.hidden = false;
   conditionsStatus.textContent = initialConditionsStatus;
 });

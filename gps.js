@@ -23,7 +23,7 @@ function setGpsMode(mode) {
   speedAnchor = null;
   previousCarSpeed = null;
   speed.textContent = "—";
-  speedSource.textContent = "Chưa có dữ liệu tốc độ";
+  speedSource.textContent = "—";
 }
 
 function filterCarSpeed(value, timestamp, isMeasured) {
@@ -80,7 +80,7 @@ function clearPosition() {
   speedAnchor = null;
   previousCarSpeed = null;
   for (const field of [speed, position, accuracy, heading, updated]) field.textContent = "—";
-  speedSource.textContent = "Chưa có dữ liệu tốc độ";
+  speedSource.textContent = "—";
   map.hidden = true;
   map.removeAttribute("href");
   window.dispatchEvent(new Event("gpsstale"));
@@ -104,7 +104,7 @@ function showPosition(fix) {
   const metersPerSecond = isCar ? filterCarSpeed(rawSpeed, timestamp, hasNativeSpeed) : rawSpeed;
   if (hasNativeSpeed) speedAnchor = coords.accuracy <= 25 ? fix : null;
   speed.textContent = metersPerSecond === null ? "—" : number.format(metersPerSecond * 3.6);
-  speedSource.textContent = hasNativeSpeed ? (isCar ? "GPS xe · Lọc dao động nhẹ" : "Tốc độ đo trực tiếp") :
+  speedSource.textContent = hasNativeSpeed ? (isCar ? "GPS xe" : "Đo trực tiếp") :
     metersPerSecond === null ? "Đang chờ dữ liệu tốc độ đủ tin cậy" : "Ước tính từ vị trí GPS";
   position.textContent = latitude.toFixed(5) + ", " + longitude.toFixed(5);
   accuracy.textContent = "±" + Math.round(coords.accuracy) + " m";
@@ -112,7 +112,7 @@ function showPosition(fix) {
   updated.textContent = clock.format(timestamp);
   map.href = "https://www.openstreetmap.org/?mlat=" + latitude + "&mlon=" + longitude;
   map.hidden = false;
-  status.textContent = "Đang cập nhật vị trí.";
+  status.textContent = "GPS đang bật.";
   clearTimeout(expiryTimer);
   expiryTimer = setTimeout(() => {
     clearPosition();
